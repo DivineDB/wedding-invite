@@ -1,7 +1,7 @@
 export interface CalendarEventInput {
   id: string;
   title: string;
-  coupleNames: string; // e.g., "Pragati & Jeeja"
+  coupleNames: string; // e.g., "Pragati & Rishab"
   startDateIso: string; // e.g., "2027-02-19T13:30:00+05:30"
   endDateIso: string; // e.g., "2027-02-19T17:30:00+05:30"
   venueName: string;
@@ -40,11 +40,11 @@ export function buildEventIcsContent(event: CalendarEventInput): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Pragati & Jeeja Luxury Wedding Suite//EN",
+    "PRODID:-//Pragati & Rishab Luxury Wedding Suite//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${event.id}-2027@pragatiwedsjeeja.in`,
+    `UID:${event.id}-2027@pragatiwedsrishab.in`,
     `DTSTAMP:${now}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,

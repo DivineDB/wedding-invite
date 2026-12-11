@@ -56,7 +56,7 @@ export function HaveliHero({ hasUnsealed = true }: { hasUnsealed?: boolean }) {
         <div className="mx-auto my-2.5 h-[1px] w-12 bg-[#B8860B]/50" />
 
         <h1 className="font-serif text-[34px] font-normal leading-[1.12] tracking-[0.04em] text-[#7A281D]">
-          Pragati <span className="italic text-[#B8860B]">&amp;</span> Jeeja
+          Pragati <span className="italic text-[#B8860B]">&amp;</span> Rishab
         </h1>
 
         <div className="mt-3 flex items-center justify-between border-b border-t border-[#DFD3BE] py-2.5 font-serif text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#5C4F42]">

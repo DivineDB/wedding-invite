@@ -11,7 +11,7 @@ export default function HomePage() {
               ॥ श्री गणेशाय नमः ॥
             </span>
             <p className="font-sculptural mt-4 text-[26px] font-semibold text-[#7A281D]">
-              Pragati &amp; Jeeja
+              Pragati &amp; Rishab
             </p>
             <p className="mt-2 font-sans text-[13px] text-[#1C1917]">
               Unfolding your invitation...

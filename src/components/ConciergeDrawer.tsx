@@ -47,7 +47,7 @@ function generateLocalPassCode(name: string): string {
     .slice(0, 3)
     .padEnd(3, "G");
   const num = Math.floor(1000 + Math.random() * 9000);
-  return `PJ27-${clean}-${num}`;
+  return `PR27-${clean}-${num}`;
 }
 
 function RoyalEntryPass({

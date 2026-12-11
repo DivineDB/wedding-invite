@@ -80,15 +80,15 @@ export interface WeddingConfig {
 
 export const weddingConfig: WeddingConfig = {
   couple: {
-    groomFirst: "Jeeja",
-    groomFull: "Jeeja Joshi",
+    groomFirst: "Rishab",
+    groomFull: "Rishab Joshi",
     brideFirst: "Pragati",
     brideFull: "Pragati Joshi",
-    monogram: "P & J",
-    hashtag: "#PragatiWedsJeeja",
+    monogram: "P & R",
+    hashtag: "#PragatiWedsRishab",
   },
   parents: {
-    brideParents: "Smt. Kavita & Shri Rajesh Joshi",
+    brideParents: "Smt. Rekha Joshi & Shri Sunil Kumar Joshi",
     groomParents: "Smt. Sunita & Shri Mahesh Joshi",
     blessingLine:
       "With the blessings of their ancestors and families, joyfully invite you to share in the wedding celebrations of",
@@ -309,14 +309,14 @@ export const weddingConfig: WeddingConfig = {
       property: "Rajbagh Heritage (Shahdol) & Ajinkyatara Heritage (Satara)",
       checkInTime: "12:00 PM (Early check-in prioritized)",
       checkOutTime: "11:00 AM",
-      code: "PRAGATIJEEJA27",
-      note: "Present your Royal Entry Pass or mention code PRAGATIJEEJA27 at the Palace Concierge Desk.",
+      code: "PRAGATIRISHAB27",
+      note: "Present your Royal Entry Pass or mention code PRAGATIRISHAB27 at the Palace Concierge Desk.",
     },
     hospitalityDesk: {
-      name: "Pragati & Jeeja Hospitality Desk",
+      name: "Pragati & Rishab Hospitality Desk",
       phone: "+91 98200 55108",
       whatsappUrl:
-        "https://wa.me/919820055108?text=Namaste!%20I%20have%20a%20question%20regarding%20%23PragatiWedsJeeja.",
+        "https://wa.me/919820055108?text=Namaste!%20I%20have%20a%20question%20regarding%20%23PragatiWedsRishab.",
       hours: "Daily · 8:00 AM – 10:00 PM IST",
     },
   },

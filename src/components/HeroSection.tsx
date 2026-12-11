@@ -23,7 +23,7 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
   return (
     <header className="relative flex min-h-[100dvh] flex-col justify-between bg-[#F7F2E7]">
       {/* Clean Top Masthead in Open Ivory Space */}
-      <div className="relative px-6 pt-7 pb-4 text-center">
+      <div className="relative px-6 pt-8 pb-5 text-center">
         <button
           type="button"
           onClick={onToggleAudio}
@@ -41,18 +41,22 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
           ॥ श्री गणेशाय नमः ॥
         </p>
 
-        {/* Subtle geometric divider */}
-        <div className="mx-auto mt-3 flex items-center justify-center gap-3">
-          <span className="h-[1px] w-14 bg-[#1E3A8A]/30" />
-          <span className="h-1.5 w-1.5 rotate-45 border border-[#7A281D] bg-[#C6922C]/70" />
-          <span className="h-[1px] w-14 bg-[#1E3A8A]/30" />
+        {/* Subtle geometric divider with Ganesha emblem */}
+        <div className="mx-auto mt-3 flex items-center justify-center gap-3.5">
+          <span className="h-[1px] w-12 bg-[#1E3A8A]/30" />
+          <img
+            src="/art/ganeshicon.png"
+            alt="Lord Ganesha emblem"
+            className="h-12 w-12 shrink-0 bg-transparent object-contain drop-shadow-[0_0_0.5px_rgba(140,98,30,0.4)]"
+          />
+          <span className="h-[1px] w-12 bg-[#1E3A8A]/30" />
         </div>
 
-        <h1 className="font-sculptural mt-3.5 text-[30px] font-semibold leading-[1.12] tracking-[-0.01em] text-[#7A281D]">
+        <h1 className="font-sculptural mt-3 text-[32px] font-semibold leading-[1.12] tracking-[-0.01em] text-[#7A281D]">
           {weddingConfig.couple.brideFirst} &amp; {weddingConfig.couple.groomFirst}
         </h1>
 
-        <p className="mt-1.5 font-sans text-[13px] font-medium tracking-[0.02em] text-[#1C1917]">
+        <p className="mt-2 font-sans text-[13px] font-medium tracking-[0.02em] text-[#1C1917]">
           19 – 21 February 2027 · Shahdol &amp; Satara
         </p>
       </div>

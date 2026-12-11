@@ -96,7 +96,7 @@ export function FooterAndRsvp({ guestName, side }: FooterAndRsvpProps) {
         fullName: fullName.trim(),
         attending,
         guestCount,
-        passCode: data.passCode ?? "PJ27-GUEST",
+        passCode: data.passCode ?? "PR27-GUEST",
       });
     } catch {
       setErrorMsg("Network error. Please try again.");

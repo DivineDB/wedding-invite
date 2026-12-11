@@ -41,17 +41,24 @@ export function CardGate({ guestName, onUnseal, onOpened }: CardGateProps) {
       className="absolute inset-x-0 top-0 z-30 flex h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[#F7F2E7] px-6 py-9 text-center select-none sm:h-[88dvh]"
       aria-label="Wedding invitation envelope cover"
     >
-      {/* Delicate Fraunces Small-Caps Header */}
+      {/* Minimal Ganesha Emblem & Delicate Fraunces Small-Caps Header */}
       <motion.div
         animate={isUnsealing ? { opacity: 0, y: -8 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
-        className="relative z-10 flex items-center justify-center gap-3 pt-1"
+        className="relative z-10 flex flex-col items-center gap-2.5 pt-1"
       >
-        <span className="h-[1px] w-10 bg-[#C6922C]/50" />
-        <span className="font-sculptural text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#7A281D]">
-          Wedding Invitation
-        </span>
-        <span className="h-[1px] w-10 bg-[#C6922C]/50" />
+        <img
+          src="/art/ganeshicon.png"
+          alt="Lord Ganesha emblem"
+          className="h-12 w-12 bg-transparent object-contain drop-shadow-[0_0_0.5px_rgba(140,98,30,0.4)]"
+        />
+        <div className="flex items-center justify-center gap-3">
+          <span className="h-[1px] w-10 bg-[#C6922C]/50" />
+          <span className="font-sculptural text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#7A281D]">
+            Wedding Invitation
+          </span>
+          <span className="h-[1px] w-10 bg-[#C6922C]/50" />
+        </div>
       </motion.div>
 
       {/* Full-Bleed Envelope Illustration with Native Embossed P & J Wax Seal */}
