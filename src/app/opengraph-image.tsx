@@ -21,7 +21,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#EAE1D0",
+          backgroundColor: "#D8C7A8",
           padding: "32px",
           fontFamily: "Georgia, serif",
         }}
@@ -35,8 +35,8 @@ export default function OpenGraphImage() {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#F6EFE2",
-            border: "2px solid #DFD3BE",
+            backgroundColor: "#F7F2E7",
+            border: "2px solid #D8C7A8",
             padding: "16px",
           }}
         >
@@ -49,7 +49,7 @@ export default function OpenGraphImage() {
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              border: "1.5px solid #8A3B2B",
+              border: "1.5px solid #7A281D",
               padding: "28px 48px",
               textAlign: "center",
             }}
@@ -63,9 +63,9 @@ export default function OpenGraphImage() {
                 width: "88px",
                 height: "88px",
                 borderRadius: "9999px",
-                backgroundColor: "#8A3B2B",
-                border: "2px solid #C59B43",
-                color: "#F6EFE2",
+                backgroundColor: "#7A281D",
+                border: "2px solid #C6922C",
+                color: "#F7F2E7",
                 fontSize: "28px",
                 fontWeight: 600,
                 letterSpacing: "2px",
@@ -122,13 +122,13 @@ export default function OpenGraphImage() {
                 gap: "20px",
                 fontSize: "84px",
                 fontWeight: 500,
-                color: "#8A3B2B",
+                color: "#7A281D",
                 lineHeight: 1.05,
                 marginBottom: "18px",
               }}
             >
               <span>{weddingConfig.couple.brideFirst}</span>
-              <span style={{ color: "#1E3A8A", fontStyle: "italic" }}>&amp;</span>
+              <span style={{ color: "#C6922C", fontStyle: "italic" }}>&amp;</span>
               <span>{weddingConfig.couple.groomFirst}</span>
             </div>
 
@@ -195,7 +195,7 @@ export default function OpenGraphImage() {
               style={{
                 display: "flex",
                 fontSize: "15px",
-                color: "#8A3B2B",
+                color: "#7A281D",
                 fontFamily: "sans-serif",
                 fontWeight: 700,
                 letterSpacing: "3px",

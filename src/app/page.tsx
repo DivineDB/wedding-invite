@@ -5,12 +5,15 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#EAE1D0] px-6 text-center">
-          <div className="cotton-paper relative flex w-full max-w-[360px] flex-col items-center rounded-[6px] border border-[#DFD3BE] px-6 py-10 shadow-lg">
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8A3B2B]">
-              Pragati &amp; Jeeja
+        <div className="flex min-h-screen items-center justify-center bg-[#D8C7A8] px-0 sm:px-4">
+          <div className="relative flex w-full max-w-[430px] flex-col items-center rounded-none sm:rounded-[24px] bg-[#F7F2E7] px-6 py-16 text-center shadow-[0_24px_60px_-15px_rgba(28,25,23,0.28)]">
+            <span className="font-devanagari text-[13px] text-[#7A281D]">
+              ॥ श्री गणेशाय नमः ॥
             </span>
-            <p className="mt-2 font-serif italic text-xl text-[#1C1917]">
+            <p className="font-sculptural mt-4 text-[26px] font-semibold text-[#7A281D]">
+              Pragati &amp; Jeeja
+            </p>
+            <p className="mt-2 font-sans text-[13px] text-[#1C1917]">
               Unfolding your invitation...
             </p>
           </div>

@@ -1,49 +1,34 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Bodoni_Moda,
-  Cinzel_Decorative,
-  Cormorant_Infant,
-  Plus_Jakarta_Sans,
-  Pinyon_Script,
+  Fraunces,
+  Playfair_Display,
+  Space_Grotesk,
   Tiro_Devanagari_Hindi,
 } from "next/font/google";
 import "./globals.css";
 import { weddingConfig } from "@/config/wedding";
 
-const bodoni = Bodoni_Moda({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "variable",
+  axes: ["SOFT", "opsz"],
   style: ["normal", "italic"],
-  variable: "--font-bodoni",
+  variable: "--font-fraunces",
   display: "swap",
 });
 
-const cinzelDecorative = Cinzel_Decorative({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-cinzel-decorative",
-  display: "swap",
-});
-
-const cormorantInfant = Cormorant_Infant({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant-infant",
+  variable: "--font-playfair",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const pinyonScript = Pinyon_Script({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-pinyon-script",
+  variable: "--font-space",
   display: "swap",
 });
 
@@ -74,7 +59,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6EFE2",
+  themeColor: "#F7F2E7",
   width: "device-width",
   initialScale: 1,
 };
@@ -87,14 +72,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bodoni.variable} ${cinzelDecorative.variable} ${cormorantInfant.variable} ${jakarta.variable} ${pinyonScript.variable} ${tiroDevanagari.variable} antialiased`}
+      className={`${fraunces.variable} ${playfair.variable} ${spaceGrotesk.variable} ${tiroDevanagari.variable} antialiased`}
     >
-      <body className="min-h-screen bg-[#EAE1D0] font-serif text-[#1C1917] selection:bg-[#7A281D]/15 selection:text-[#7A281D]">
-        {/* Global subtle cotton-paper grain overlay */}
-        <div
-          aria-hidden="true"
-          className="paper-grain-overlay pointer-events-none fixed inset-0 z-50"
-        />
+      <body className="sandstone-woven-backdrop min-h-screen bg-[#D8C7A8] font-sans text-[#1C1917] selection:bg-[#7A281D]/15 selection:text-[#7A281D]">
         {children}
       </body>
     </html>
