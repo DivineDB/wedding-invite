@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="720" height="560" fill="none">
+  <defs>
+    <linearGradient id="nightLakeSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#081814"/>
+      <stop offset="52%" stop-color="#13382E"/>
+      <stop offset="86%" stop-color="#385C4D"/>
+      <stop offset="100%" stop-color="#B98B56"/>
+    </linearGradient>
+    <linearGradient id="lakeWater" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1C473C"/>
+      <stop offset="45%" stop-color="#0E2A23"/>
+      <stop offset="100%" stop-color="#071612"/>
+    </linearGradient>
+    <linearGradient id="whiteMarble" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DFD2BA"/>
+      <stop offset="45%" stop-color="#FFF9EB"/>
+      <stop offset="100%" stop-color="#C8B696"/>
+    </linearGradient>
+    <linearGradient id="goldDome2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BC"/>
+      <stop offset="45%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#8A5F0F"/>
+    </linearGradient>
+    <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF5C8" stop-opacity="0.75"/>
+      <stop offset="45%" stop-color="#D4AF37" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pavilionGlow" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#FFE699" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#E5A93B" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#E5A93B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lotusPetal2" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0F5"/>
+      <stop offset="60%" stop-color="#E78FA1"/>
+      <stop offset="100%" stop-color="#8B2635"/>
+    </linearGradient>
+    <linearGradient id="velvetBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A83244"/>
+      <stop offset="60%" stop-color="#8B2635"/>
+      <stop offset="100%" stop-color="#4A1019"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Twilight Sky & Lake Pichola Backdrop -->
+  <rect width="720" height="560" rx="22" fill="#F8EDD1"/>
+  <rect x="20" y="20" width="680" height="520" rx="18" fill="url(#nightLakeSky)" stroke="url(#goldDome2)" stroke-width="2.5"/>
+
+  <!-- Twinkling Stars & Crescent Moon -->
+  <circle cx="560" cy="96" r="64" fill="url(#moonHalo)"/>
+  <path d="M562,64 C544,72 538,94 548,110 C556,122 572,126 584,120 C568,122 554,110 554,92 C554,78 558,68 562,64 Z" fill="#FFF3C4"/>
+  <g fill="#FFF5C8" opacity="0.82">
+    <path d="M120,76 L122,82 L128,84 L122,86 L120,92 L118,86 L112,84 L118,82 Z"/>
+    <path d="M220,58 L221,62 L225,63 L221,64 L220,68 L219,64 L215,63 L219,62 Z"/>
+    <path d="M462,68 L464,73 L469,75 L464,77 L462,82 L460,77 L455,75 L460,73 Z"/>
+    <path d="M626,136 L627,140 L631,141 L627,142 L626,146 L625,142 L621,141 L625,140 Z"/>
+  </g>
+
+  <!-- Distant Aravalli Hills & City Palace Silhouette -->
+  <path d="M20,288 C110,256 196,262 288,282 C384,264 470,248 566,270 C624,256 668,266 700,282 L700,322 L20,322 Z" fill="#0B221C" opacity="0.78"/>
+  <path d="M74,316 L74,274 L96,274 L96,262 C106,252 118,252 128,262 L128,274 L164,274 L164,284 L196,284 L196,316 Z" fill="#123128" opacity="0.88"/>
+
+  <!-- Calm Lake Pichola Water -->
+  <rect x="20" y="316" width="680" height="224" rx="0" fill="url(#lakeWater)"/>
+  <!-- Moon & Pavilion Shimmer Reflections -->
+  <g fill="#F6D57A" opacity="0.34">
+    <rect x="540" y="334" width="42" height="3" rx="1.5"/>
+    <rect x="546" y="352" width="30" height="2.5" rx="1.2"/>
+    <rect x="550" y="372" width="22" height="2" rx="1"/>
+    <rect x="310" y="338" width="100" height="4" rx="2"/>
+    <rect x="322" y="354" width="76" height="3" rx="1.5"/>
+    <rect x="334" y="370" width="52" height="2.5" rx="1.2"/>
+    <rect x="344" y="388" width="32" height="2" rx="1"/>
+  </g>
+
+  <!-- Udaipur White Marble Chhatri Pavilion on Lake Pier -->
+  <g transform="translate(360,214)">
+    <circle cx="0" cy="24" r="90" fill="url(#pavilionGlow)"/>
+    <!-- Marble Pier & Steps -->
+    <rect x="-148" y="94" width="296" height="14" rx="3" fill="url(#whiteMarble)" stroke="#9A7E56" stroke-width="1.1"/>
+    <rect x="-126" y="82" width="252" height="12" rx="2" fill="#EFE4CC" stroke="#9A7E56" stroke-width="1"/>
+    <!-- Fluted Marble Columns -->
+    <rect x="-92" y="-12" width="12" height="94" fill="url(#whiteMarble)"/>
+    <rect x="-38" y="-12" width="11" height="94" fill="url(#whiteMarble)"/>
+    <rect x="27" y="-12" width="11" height="94" fill="url(#whiteMarble)"/>
+    <rect x="80" y="-12" width="12" height="94" fill="url(#whiteMarble)"/>
+    <!-- Scalloped Pavilion Arches -->
+    <path d="M-80,-12 C-66,10 -52,10 -38,-12" stroke="url(#goldDome2)" stroke-width="2.5" fill="#17382F" fill-opacity="0.35"/>
+    <path d="M-27,-12 C-9,14 9,14 27,-12" stroke="url(#goldDome2)" stroke-width="2.8" fill="#17382F" fill-opacity="0.25"/>
+    <path d="M38,-12 C52,10 66,10 80,-12" stroke="url(#goldDome2)" stroke-width="2.5" fill="#17382F" fill-opacity="0.35"/>
+    <!-- Eave Chhajja & Gold-Tipped Lotus Dome -->
+    <path d="M-112,-14 L112,-14 L102,-28 L-102,-28 Z" fill="url(#whiteMarble)" stroke="#9A7E56" stroke-width="1.2"/>
+    <path d="M-74,-28 C-74,-78 -30,-98 0,-116 C30,-98 74,-78 74,-28 Z" fill="url(#whiteMarble)" stroke="url(#goldDome2)" stroke-width="1.8"/>
+    <!-- Fluted Lotus Dome Ribs -->
+    <path d="M-48,-28 C-46,-64 -20,-86 0,-104 M-22,-28 C-20,-64 -8,-88 0,-104 M22,-28 C20,-64 8,-88 0,-104 M48,-28 C46,-64 20,-86 0,-104" stroke="#D4AF37" stroke-width="0.9" opacity="0.55"/>
+    <!-- Gold Kalash Finial -->
+    <path d="M0,-116 L0,-142" stroke="url(#goldDome2)" stroke-width="2.6"/>
+    <circle cx="0" cy="-124" r="5" fill="url(#goldDome2)"/>
+    <circle cx="0" cy="-135" r="3.5" fill="#FFF5C8"/>
+    <!-- Hanging Golden Diya Lanterns inside Pavilion -->
+    <path d="M-58,-6 L-58,12 M0,-4 L0,16 M58,-6 L58,12" stroke="url(#goldDome2)" stroke-width="1.5"/>
+    <circle cx="-58" cy="15" r="4" fill="#FFF4B8"/>
+    <circle cx="0" cy="20" r="5.5" fill="#FFF4B8"/>
+    <circle cx="58" cy="15" r="4" fill="#FFF4B8"/>
+  </g>
+
+  <!-- Floating Golden Diyas on Lake Water -->
+  <g fill="#FFE89C" opacity="0.9">
+    <ellipse cx="242" cy="406" rx="8" ry="2.5" fill="#8B2635"/>
+    <path d="M242,405 C239,399 242,394 242,392 C242,394 245,399 242,405 Z" fill="#FFF3B0"/>
+    <ellipse cx="478" cy="396" rx="8" ry="2.5" fill="#8B2635"/>
+    <path d="M478,395 C475,389 478,384 478,382 C478,384 481,389 478,395 Z" fill="#FFF3B0"/>
+  </g>
+
+  <!-- Foreground Floating Lotus Blossoms & Lily Pads -->
+  <g transform="translate(154,436)">
+    <ellipse cx="0" cy="12" rx="46" ry="12" fill="#1B4639" stroke="#3E6B48" stroke-width="1.4"/>
+    <path d="M0,12 C-16,4 -32,-6 -34,-20 C-20,-12 -8,-2 0,12 Z" fill="url(#lotusPetal2)" stroke="#D4AF37" stroke-width="0.7"/>
+    <path d="M0,12 C16,4 32,-6 34,-20 C20,-12 8,-2 0,12 Z" fill="url(#lotusPetal2)" stroke="#D4AF37" stroke-width="0.7"/>
+    <path d="M0,12 C-10,-6 -10,-24 0,-36 C10,-24 10,-6 0,12 Z" fill="#FCE7F3" stroke="#D4AF37" stroke-width="0.8"/>
+  </g>
+  <g transform="translate(566,448) scale(0.92)">
+    <ellipse cx="0" cy="12" rx="46" ry="12" fill="#1B4639" stroke="#3E6B48" stroke-width="1.4"/>
+    <path d="M0,12 C-16,4 -32,-6 -34,-20 C-20,-12 -8,-2 0,12 Z" fill="url(#lotusPetal2)" stroke="#D4AF37" stroke-width="0.7"/>
+    <path d="M0,12 C16,4 32,-6 34,-20 C20,-12 8,-2 0,12 Z" fill="url(#lotusPetal2)" stroke="#D4AF37" stroke-width="0.7"/>
+    <path d="M0,12 C-10,-6 -10,-24 0,-36 C10,-24 10,-6 0,12 Z" fill="#FCE7F3" stroke="#D4AF37" stroke-width="0.8"/>
+  </g>
+
+  <!-- Foreground Carved Marble Balustrade & Proposal Ring Casket + Jasmine Garland -->
+  <path d="M20,478 L700,478 L700,540 L20,540 Z" fill="url(#whiteMarble)" stroke="url(#goldDome2)" stroke-width="2"/>
+  <path d="M20,486 L700,486" stroke="#B8860B" stroke-width="1" stroke-dasharray="5 4"/>
+
+  <!-- Velvet Ring Casket & Diamond Solitaire Motif -->
+  <g transform="translate(360,468)">
+    <!-- Jasmine & Rose Garland Crescent -->
+    <path d="M-92,16 C-52,32 52,32 92,16" stroke="#FFFBEB" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 8"/>
+    <path d="M-76,18 C-40,30 40,30 76,18" stroke="#8B2635" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 16"/>
+
+    <!-- Open Velvet Box -->
+    <path d="M-28,6 L-24,-22 C-24,-28 24,-28 24,-22 L28,6 Z" fill="url(#velvetBox)" stroke="url(#goldDome2)" stroke-width="1.6"/>
+    <rect x="-30" y="4" width="60" height="18" rx="4" fill="#631522" stroke="url(#goldDome2)" stroke-width="1.6"/>
+    <!-- Gold Ring & Solitaire Sparkle -->
+    <ellipse cx="0" cy="-3" rx="11" ry="9" stroke="url(#goldDome2)" stroke-width="3" fill="none"/>
+    <path d="M0,-18 L4,-13 L0,-9 L-4,-13 Z" fill="#FFFFFF" stroke="#FFF2BC" stroke-width="0.8"/>
+    <path d="M0,-25 L1.5,-20 L6,-18.5 L1.5,-17 L0,-12 L-1.5,-17 L-6,-18.5 L-1.5,-20 Z" fill="#FFF8DC"/>
+  </g>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <defs>
+    <linearGradient id="sandstonePillar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B8874E"/>
+      <stop offset="28%" stop-color="#E5C691"/>
+      <stop offset="56%" stop-color="#D4A66A"/>
+      <stop offset="85%" stop-color="#9E6E3B"/>
+      <stop offset="100%" stop-color="#754E24"/>
+    </linearGradient>
+    <linearGradient id="sandstoneArch" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E8C992"/>
+      <stop offset="50%" stop-color="#C9935B"/>
+      <stop offset="100%" stop-color="#9B6B38"/>
+    </linearGradient>
+    <linearGradient id="brassGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF1B8"/>
+      <stop offset="35%" stop-color="#D4AF37"/>
+      <stop offset="75%" stop-color="#9E7011"/>
+      <stop offset="100%" stop-color="#694708"/>
+    </linearGradient>
+    <filter id="pillarShadow" x="-15%" y="-5%" width="130%" height="110%">
+      <feDropShadow dx="2" dy="4" stdDeviation="5" flood-color="#0B1F1A" flood-opacity="0.28"/>
+    </filter>
+
+    <g id="jharokhaPillar">
+      <!-- Capital & Corbel -->
+      <path d="M-4,0 L108,0 L104,24 L0,24 Z" fill="url(#sandstonePillar)" stroke="#754E24" stroke-width="1.2"/>
+      <path d="M6,24 L98,24 L86,52 L18,52 Z" fill="url(#sandstoneArch)" stroke="#754E24" stroke-width="1.2"/>
+      <!-- Carved Lotus Capital -->
+      <path d="M18,52 C24,72 34,82 52,82 C70,82 80,72 86,52 Z" fill="url(#sandstonePillar)" stroke="#754E24" stroke-width="1.2"/>
+      <path d="M24,54 C30,68 38,76 42,76 M52,54 L52,80 M80,54 C74,68 66,76 62,76" stroke="#D4AF37" stroke-width="1.2" opacity="0.75"/>
+      <!-- Neck Collar -->
+      <rect x="26" y="82" width="52" height="14" rx="4" fill="url(#brassGold)" stroke="#694708" stroke-width="1"/>
+      <!-- Fluted Mughal Shaft -->
+      <rect x="30" y="96" width="44" height="496" fill="url(#sandstonePillar)" stroke="#754E24" stroke-width="1.2"/>
+      <!-- Fluting & Carved Chevron Bands -->
+      <line x1="40" y1="102" x2="40" y2="586" stroke="#8A5E2F" stroke-width="1" opacity="0.5"/>
+      <line x1="52" y1="102" x2="52" y2="586" stroke="#FFF1B8" stroke-width="1" opacity="0.35"/>
+      <line x1="64" y1="102" x2="64" y2="586" stroke="#8A5E2F" stroke-width="1" opacity="0.5"/>
+      <!-- Mid Decorative Gold Collar -->
+      <rect x="27" y="328" width="50" height="18" rx="4" fill="url(#brassGold)" stroke="#694708" stroke-width="1"/>
+      <circle cx="40" cy="337" r="2.6" fill="#8B2635"/>
+      <circle cx="52" cy="337" r="3" fill="#0B1F1A"/>
+      <circle cx="64" cy="337" r="2.6" fill="#8B2635"/>
+      <!-- Carved Lotus Petal Base -->
+      <path d="M16,592 L88,592 L98,642 L6,642 Z" fill="url(#sandstoneArch)" stroke="#754E24" stroke-width="1.2"/>
+      <path d="M22,642 C32,608 42,608 52,642 C62,608 72,608 82,642" fill="#E8C992" stroke="#8A5E2F" stroke-width="1.2"/>
+      <!-- Plinth -->
+      <rect x="-4" y="642" width="112" height="28" rx="3" fill="url(#sandstonePillar)" stroke="#754E24" stroke-width="1.2"/>
+      <rect x="-10" y="670" width="124" height="32" rx="3" fill="#8C5F30" stroke="#5C3B1A" stroke-width="1.2"/>
+    </g>
+
+    <g id="hangingTempleBell">
+      <!-- Brass Hook & Beaded Chain -->
+      <circle cx="0" cy="0" r="4" fill="url(#brassGold)" stroke="#694708" stroke-width="1"/>
+      <path d="M0,4 L0,115" stroke="#9E7011" stroke-width="3.2"/>
+      <path d="M0,6 L0,115" stroke="#FFF1B8" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <circle cx="0" cy="122" r="5.5" fill="url(#brassGold)" stroke="#694708" stroke-width="1"/>
+      <!-- Bell body -->
+      <path d="M-8,127 C-17,134 -22,152 -26,168 L26,168 C22,152 17,134 8,127 Z" fill="url(#brassGold)" stroke="#694708" stroke-width="1.3"/>
+      <path d="M-14,154 L14,154" stroke="#FFF1B8" stroke-width="1.2" opacity="0.65"/>
+      <ellipse cx="0" cy="168" rx="26" ry="5.5" fill="#7D540B"/>
+      <circle cx="0" cy="174" r="5.5" fill="url(#brassGold)"/>
+      <!-- Sindoor Crimson Silk Tassel -->
+      <path d="M-6,178 L-9,208 M0,179 L0,216 M6,178 L9,208" stroke="#8B2635" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="0" cy="218" r="3.2" fill="#D4AF37"/>
+    </g>
+  </defs>
+
+  <!-- Top Cusped Mughal Corner Spandrels (Left & Right, Center Open) -->
+  <g filter="url(#pillarShadow)">
+    <path d="M0,0 L292,0 C230,22 184,56 160,104 C132,118 110,152 96,192 L0,192 Z" fill="url(#sandstoneArch)" stroke="#754E24" stroke-width="1.5"/>
+    <path d="M108,16 C158,28 192,52 224,14" stroke="#D4AF37" stroke-width="1.8" opacity="0.85"/>
+    <path d="M114,42 C136,46 154,60 166,80" stroke="#8B2635" stroke-width="1.4" opacity="0.55"/>
+    <path d="M960,0 L668,0 C730,22 776,56 800,104 C828,118 850,152 864,192 L960,192 Z" fill="url(#sandstoneArch)" stroke="#754E24" stroke-width="1.5"/>
+    <path d="M852,16 C802,28 768,52 736,14" stroke="#D4AF37" stroke-width="1.8" opacity="0.85"/>
+    <path d="M846,42 C824,46 806,60 794,80" stroke="#8B2635" stroke-width="1.4" opacity="0.55"/>
+
+    <!-- Left Pillar -->
+    <use href="#jharokhaPillar" transform="translate(8,14)"/>
+    <!-- Right Pillar -->
+    <use href="#jharokhaPillar" transform="translate(848,14)"/>
+
+    <!-- Hanging Brass Bells Anchored Directly Into Spandrels -->
+    <use href="#hangingTempleBell" transform="translate(158,92)"/>
+    <use href="#hangingTempleBell" transform="translate(802,92)"/>
+  </g>
+</svg>
