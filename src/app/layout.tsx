@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
   ),
   title: `${weddingConfig.couple.brideFirst} & ${weddingConfig.couple.groomFirst} | ${weddingConfig.couple.hashtag}`,
-  description: `You are cordially invited to celebrate the wedding of ${weddingConfig.couple.brideFull} and ${weddingConfig.couple.groomFull} (${weddingConfig.datesDisplay}) in Gwalior & Jaipur.`,
+  description: `You are cordially invited to celebrate the wedding of ${weddingConfig.couple.brideFull} and ${weddingConfig.couple.groomFull} (${weddingConfig.datesDisplay}) in Shahdol & Satara.`,
   openGraph: {
     title: `${weddingConfig.couple.brideFirst} & ${weddingConfig.couple.groomFirst} · ${weddingConfig.datesDisplay}`,
     description: weddingConfig.locationsDisplay,

@@ -38,7 +38,7 @@ export function CardGate({ guestName, onUnseal, onOpened }: CardGateProps) {
       onAnimationComplete={() => {
         if (isUnsealing) onOpened();
       }}
-      className="absolute inset-x-0 top-0 z-30 flex h-[88dvh] flex-col items-center justify-between overflow-hidden bg-[#F7F2E7] px-6 py-9 text-center select-none"
+      className="absolute inset-x-0 top-0 z-30 flex h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[#F7F2E7] px-6 py-9 text-center select-none sm:h-[88dvh]"
       aria-label="Wedding invitation envelope cover"
     >
       {/* Delicate Fraunces Small-Caps Header */}

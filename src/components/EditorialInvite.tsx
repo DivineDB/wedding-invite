@@ -54,7 +54,7 @@ export function EditorialInvite({ guestName }: EditorialInviteProps) {
   return (
     <section
       aria-label="Wedding Invitation Sheet"
-      className="relative w-full bg-[#F7F2E7]"
+      className="relative flex min-h-[100dvh] w-full items-center justify-center bg-[#F7F2E7]"
     >
       <div className="relative aspect-[3/4] min-h-[540px] w-full">
         <img

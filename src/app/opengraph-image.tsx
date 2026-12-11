@@ -178,7 +178,7 @@ export default function OpenGraphImage() {
                 marginBottom: "8px",
               }}
             >
-              FEBRUARY 19 – 21, 2027 · GWALIOR &amp; JAIPUR
+              FEBRUARY 19 – 21, 2027 · SHAHDOL &amp; SATARA
             </div>
             <div
               style={{

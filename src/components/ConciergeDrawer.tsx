@@ -115,7 +115,7 @@ function RoyalEntryPass({
           Thank you for letting us know, {confirmation.fullName}.
         </h3>
         <p className="mt-2 font-serif italic text-[15px] text-[#4A433D]">
-          You will be warmly missed in Gwalior &amp; Jaipur.
+          You will be warmly missed in Shahdol &amp; Satara.
         </p>
         <button
           type="button"
@@ -211,7 +211,7 @@ function RoyalEntryPass({
                 Feb 19 – 21, 2027
               </p>
               <p className="font-serif italic text-[12px] text-[#FAF5EB]/90">
-                Gwalior &amp; Jaipur
+                Shahdol &amp; Satara
               </p>
             </div>
             <div className="text-right">

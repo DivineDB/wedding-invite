@@ -49,12 +49,12 @@ export function WeddingInviteShell() {
   return (
     <SmoothScrollProvider enabled={hasUnsealed}>
       <div className="min-h-screen w-full py-0 sm:py-1">
-        <audio ref={audioRef} src="/audio/royal-prelude.wav" loop preload="none" />
+        <audio ref={audioRef} src="/audio/shehnai.mp3" loop preload="none" />
 
         {/* Single Centered Physical Cotton Card */}
         <main
           className={`relative mx-auto my-0 max-w-[430px] overflow-clip rounded-none bg-[#F7F2E7] shadow-[0_24px_60px_-15px_rgba(28,25,23,0.28)] sm:my-6 sm:rounded-[24px] ${
-            !gateOpened ? "max-h-[88dvh]" : ""
+            !gateOpened ? "min-h-[100dvh] max-h-[100dvh] sm:min-h-[88dvh] sm:max-h-[88dvh]" : ""
           }`}
         >
           {/* Subtle 3% fibrous cotton-paper grain inside card */}

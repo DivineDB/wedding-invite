@@ -21,7 +21,7 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
   const artY = useTransform(scrollYProgress, [0, 1], [-12, 18]);
 
   return (
-    <header className="relative flex flex-col bg-[#F7F2E7]">
+    <header className="relative flex min-h-[100dvh] flex-col justify-between bg-[#F7F2E7]">
       {/* Clean Top Masthead in Open Ivory Space */}
       <div className="relative px-6 pt-7 pb-4 text-center">
         <button
@@ -53,7 +53,7 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
         </h1>
 
         <p className="mt-1.5 font-sans text-[13px] font-medium tracking-[0.02em] text-[#1C1917]">
-          19 – 21 February 2027 · Gwalior &amp; Jaipur
+          19 – 21 February 2027 · Shahdol &amp; Satara
         </p>
       </div>
 

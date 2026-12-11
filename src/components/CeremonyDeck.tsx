@@ -48,7 +48,7 @@ function CeremonyCard({
       viewport={{ once: true, amount: 0.18 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       whileTap={{ scale: 0.992 }}
-      className="relative overflow-hidden rounded-2xl p-3.5 shadow-[0_16px_36px_-12px_rgba(28,25,23,0.22)]"
+      className="relative flex min-h-[88dvh] flex-col justify-center overflow-hidden rounded-2xl p-3.5 shadow-[0_16px_36px_-12px_rgba(28,25,23,0.22)]"
     >
       {/* Full-bleed Cobalt-Blue Mughal Toile Outer Frame */}
       <img
@@ -188,7 +188,7 @@ export function CeremonyDeck({ side }: CeremonyDeckProps) {
   );
 
   return (
-    <section aria-label="Wedding Ceremonies" className="relative px-4 py-7">
+    <section aria-label="Wedding Ceremonies" className="relative flex min-h-[100dvh] flex-col justify-center px-4 py-7">
       <div className="mb-5 text-center">
         <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-[#1E3A8A]">
           Celebration Itinerary

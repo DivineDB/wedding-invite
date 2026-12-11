@@ -108,7 +108,7 @@ export function FooterAndRsvp({ guestName, side }: FooterAndRsvpProps) {
   return (
     <>
       {/* Seamless Cobalt Jharokha Finale */}
-      <footer className="relative bg-[#F7F2E7] pt-6 text-center">
+      <footer className="relative flex min-h-[100dvh] flex-col justify-end bg-[#F7F2E7] pt-10 text-center">
         {/* Clean text in open ivory sky directly above the blue domes */}
         <div className="relative z-10 px-6 pb-2">
           <p className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#1C1917]">
@@ -332,7 +332,7 @@ export function FooterAndRsvp({ guestName, side }: FooterAndRsvpProps) {
               {weddingConfig.couple.brideFirst} &amp; {weddingConfig.couple.groomFirst}
             </p>
             <p className="font-sans text-[12px] font-medium text-[#1C1917]">
-              Feb 19&ndash;21 &middot; Gwalior &amp; Jaipur
+              Feb 19&ndash;21 &middot; Shahdol &amp; Satara
             </p>
           </div>
 

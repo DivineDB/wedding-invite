@@ -61,7 +61,7 @@ export function HaveliHero({ hasUnsealed = true }: { hasUnsealed?: boolean }) {
 
         <div className="mt-3 flex items-center justify-between border-b border-t border-[#DFD3BE] py-2.5 font-serif text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#5C4F42]">
           <span>19 &ndash; 21 Feb 2027</span>
-          <span>Gwalior &middot; Jaipur</span>
+          <span>Shahdol &middot; Satara</span>
         </div>
       </motion.header>
 
