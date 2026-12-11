@@ -18,10 +18,10 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
     offset: ["start end", "end start"],
   });
 
-  const artY = useTransform(scrollYProgress, [0, 1], [-12, 18]);
+  const artY = useTransform(scrollYProgress, [0, 1], [0, 12]);
 
   return (
-    <header className="relative flex min-h-[100dvh] flex-col justify-between bg-[#F7F2E7]">
+    <header className="relative flex min-h-[100dvh] flex-col justify-between bg-[#F8E4C9]">
       {/* Clean Top Masthead in Open Ivory Space */}
       <div className="relative px-6 pt-8 pb-5 text-center">
         <button
@@ -64,13 +64,13 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
       {/* Full, Uncropped Sandstone Haveli Courtyard Illustration */}
       <div
         ref={artContainerRef}
-        className="relative w-full overflow-hidden bg-[#F7F2E7]"
+        className="relative w-full overflow-hidden bg-[#F8E4C9]"
       >
         <motion.div style={{ y: artY }} className="relative will-change-transform">
           <img
             src="/art/haveli-hero.png"
             alt="Monumental sandstone haveli courtyard with cascading green vines and couple walking at the base"
-            className="block h-auto w-full object-contain mix-blend-multiply"
+            className="block h-auto w-full object-contain"
           />
 
           {/* Subtle warm afternoon sunlight shimmer */}

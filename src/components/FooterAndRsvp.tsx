@@ -108,8 +108,8 @@ export function FooterAndRsvp({ guestName, side }: FooterAndRsvpProps) {
   return (
     <>
       {/* Seamless Cobalt Jharokha Finale */}
-      <footer className="relative flex min-h-[100dvh] flex-col justify-end bg-[#F7F2E7] pt-10 text-center">
-        {/* Clean text in open ivory sky directly above the blue domes */}
+      <footer className="relative flex min-h-[100dvh] flex-col justify-end bg-[#EEEADE] pt-10 text-center">
+        {/* Clean text in open sky directly above the blue domes */}
         <div className="relative z-10 px-6 pb-2">
           <p className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#1C1917]">
             With love &amp; blessings,
@@ -126,7 +126,7 @@ export function FooterAndRsvp({ guestName, side }: FooterAndRsvpProps) {
           <img
             src="/art/jharokha-footer.png"
             alt="Cobalt-blue Rajasthani jharokha arcade with miniature dancers"
-            className="block h-auto w-full object-contain mix-blend-multiply"
+            className="block h-auto w-full object-contain"
           />
         </div>
       </footer>

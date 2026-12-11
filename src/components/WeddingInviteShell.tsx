@@ -16,16 +16,6 @@ export function WeddingInviteShell() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const startAudio = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = 0.28;
-    audio
-      .play()
-      .then(() => setIsPlaying(true))
-      .catch(() => setIsPlaying(false));
-  };
-
   const toggleAudio = () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -43,7 +33,6 @@ export function WeddingInviteShell() {
 
   const handleUnseal = () => {
     setHasUnsealed(true);
-    startAudio();
   };
 
   return (
