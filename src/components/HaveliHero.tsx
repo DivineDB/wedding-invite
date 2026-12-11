@@ -21,7 +21,7 @@ export function HaveliHero({ hasUnsealed = true }: { hasUnsealed?: boolean }) {
         parallaxEl,
         { y: 0 },
         {
-          y: -30,
+          y: -18,
           ease: "none",
           scrollTrigger: {
             trigger: section,
@@ -40,81 +40,84 @@ export function HaveliHero({ hasUnsealed = true }: { hasUnsealed?: boolean }) {
     <section
       ref={sectionRef}
       aria-label="Wedding Cover"
-      className="relative flex min-h-[94dvh] w-full flex-col justify-between overflow-hidden bg-[#F6EFE2]"
+      className="relative flex w-full flex-col bg-[#F6EFE2]"
     >
-      {/* Shifted Haveli Courtyard Illustration with top-edge sky blend & GSAP ScrollTrigger depth parallax */}
-      <div
-        ref={parallaxRef}
-        className="pointer-events-none absolute inset-x-0 top-24 -bottom-[30px] will-change-transform"
+      {/* Top Letterpress Masthead */}
+      <motion.header
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+        className="px-6 pb-5 pt-7 text-center"
       >
-        <motion.img
-          src="/art/haveli-hero.png"
-          alt="Hand-painted Rajputana haveli courtyard with cascading vines and couple walking together"
-          initial={{ scale: 1.14 }}
-          animate={{ scale: hasUnsealed ? 1 : 1.14 }}
-          transition={{ duration: 2.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="h-full w-full object-cover object-bottom mix-blend-multiply will-change-transform [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%)]"
-        />
-      </div>
+        <p className="font-devanagari text-[12px] font-normal tracking-wide text-[#7A281D]">
+          ॥ श्री गणेशाय नमः ॥
+        </p>
 
-      {/* Two Slow-Breathing Diagonal Afternoon Sun-Shafts Across the Courtyard Arches */}
-      <motion.div
-        aria-hidden="true"
-        animate={{
-          opacity: [0.16, 0.36, 0.16],
-          x: [-8, 8, -8],
-        }}
-        transition={{
-          duration: 7.5,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="pointer-events-none absolute -inset-12 z-10 mix-blend-soft-light"
-        style={{
-          background:
-            "linear-gradient(122deg, transparent 18%, rgba(245,204,118,0.58) 38%, rgba(255,244,214,0.22) 54%, transparent 72%)",
-        }}
-      />
+        <div className="mx-auto my-2.5 h-[1px] w-12 bg-[#B8860B]/50" />
 
-      <motion.div
-        aria-hidden="true"
-        animate={{
-          opacity: [0.12, 0.3, 0.12],
-          x: [6, -6, 6],
-        }}
-        transition={{
-          duration: 9.5,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1.4,
-        }}
-        className="pointer-events-none absolute -inset-12 z-10 mix-blend-soft-light"
-        style={{
-          background:
-            "linear-gradient(132deg, transparent 42%, rgba(245,204,118,0.5) 58%, rgba(255,244,214,0.18) 74%, transparent 90%)",
-        }}
-      />
+        <h1 className="font-serif text-[34px] font-normal leading-[1.12] tracking-[0.04em] text-[#7A281D]">
+          Pragati <span className="italic text-[#B8860B]">&amp;</span> Jeeja
+        </h1>
 
-      {/* Clean Upper Courtyard Sky Typography (zero glow, zero radial gradient, zero blotch) */}
-      <div className="absolute inset-x-0 top-6 z-20 flex flex-col items-center px-4 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col items-center"
-        >
-          <p className="font-devanagari text-[12px] font-normal tracking-[0.04em] text-[#7A281D]">
-            ॥ श्री गणेशाय नमः ॥
-          </p>
+        <div className="mt-3 flex items-center justify-between border-b border-t border-[#DFD3BE] py-2.5 font-serif text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#5C4F42]">
+          <span>19 &ndash; 21 Feb 2027</span>
+          <span>Gwalior &middot; Jaipur</span>
+        </div>
+      </motion.header>
 
-          <h1 className="mt-1 font-display text-[32px] font-semibold italic leading-[1.1] tracking-[-0.02em] text-[#1C1917]">
-            Pragati &amp; Jeeja
-          </h1>
+      {/* Framed Arched Courtyard Illustration Plate */}
+      <div className="px-4 pb-2">
+        <div className="relative overflow-hidden rounded-t-[180px] border border-[#C8B28E] bg-[#F6EFE2] shadow-[0_18px_40px_-15px_rgba(28,25,23,0.14)]">
+          {/* Complete, Uncropped Haveli Courtyard Artwork with GSAP ScrollTrigger Parallax */}
+          <div ref={parallaxRef} className="will-change-transform">
+            <motion.img
+              src="/art/haveli-hero.png"
+              alt="Hand-painted Rajputana haveli courtyard with cascading vines and couple walking together"
+              initial={{ scale: 1.08 }}
+              animate={{ scale: hasUnsealed ? 1 : 1.08 }}
+              transition={{ duration: 2.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="block h-auto w-full select-none mix-blend-multiply will-change-transform"
+            />
+          </div>
 
-          <p className="mt-1.5 whitespace-nowrap font-serif text-[12px] font-medium italic tracking-[0.16em] text-[#4A433D]">
-            19 &ndash; 21 February 2027 &nbsp;&middot;&nbsp; Gwalior &amp; Jaipur
-          </p>
-        </motion.div>
+          {/* Two Slow-Breathing Diagonal Afternoon Sun-Shafts Inside the Framed Plate */}
+          <motion.div
+            aria-hidden="true"
+            animate={{
+              opacity: [0.16, 0.36, 0.16],
+              x: [-8, 8, -8],
+            }}
+            transition={{
+              duration: 7.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="pointer-events-none absolute -inset-10 z-10 mix-blend-soft-light"
+            style={{
+              background:
+                "linear-gradient(122deg, transparent 18%, rgba(245,204,118,0.58) 38%, rgba(255,244,214,0.22) 54%, transparent 72%)",
+            }}
+          />
+
+          <motion.div
+            aria-hidden="true"
+            animate={{
+              opacity: [0.12, 0.3, 0.12],
+              x: [6, -6, 6],
+            }}
+            transition={{
+              duration: 9.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1.4,
+            }}
+            className="pointer-events-none absolute -inset-10 z-10 mix-blend-soft-light"
+            style={{
+              background:
+                "linear-gradient(132deg, transparent 42%, rgba(245,204,118,0.5) 58%, rgba(255,244,214,0.18) 74%, transparent 90%)",
+            }}
+          />
+        </div>
       </div>
     </section>
   );
