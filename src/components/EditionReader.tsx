@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { InviteEdition } from '../data/invitesData';
+import { useGyroParallax } from '../hooks/useGyroParallax';
 
 interface EditionReaderProps {
   edition: InviteEdition;
@@ -21,6 +22,17 @@ const GALLERY_POOL = [
   '/pages/gallery-03.jpg',
   '/pages/gallery-04.jpg',
   '/pages/gallery-05.jpg',
+  '/pages/indigo-01.png',
+  '/pages/indigo-02.png',
+  '/pages/indigo-03.png',
+  '/pages/indigo-04.png',
+  '/pages/indigo-05.png',
+  '/covers/cover-01.jpg',
+  '/covers/cover-02.jpg',
+  '/covers/cover-03.jpg',
+  '/covers/cover-04.jpg',
+  '/covers/cover-05.jpg',
+  '/covers/cover-06.jpg',
 ];
 
 const COLS = 7;
@@ -37,6 +49,15 @@ function deadzone(v: number, dz = 0.12): number {
   return Math.sign(v) * ((abs - dz) / (1 - dz));
 }
 
+function shuffleArray<T>(arr: readonly T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function EditionReader({
   edition,
   isActive,
@@ -47,17 +68,23 @@ export function EditionReader({
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const cellRefs = useRef<(HTMLDivElement | null)[]>([]);
   const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const gyroRef = useGyroParallax(isActive || isEntering);
+
+  // Start deterministic for SSR hydration, then randomize on client mount/edition switch
+  const [pool, setPool] = useState<string[]>(GALLERY_POOL);
+
+  useEffect(() => {
+    setPool(shuffleArray(GALLERY_POOL));
+  }, [edition.slug]);
 
   const camRef = useRef({
     x: 0,
     y: 0,
     targetX: 0,
     targetY: 0,
-    // Cursor-driven infinite glide velocity
     cursorNx: 0,
     cursorNy: 0,
     cursorActive: false,
-    // Touch/drag inertia
     vx: 0,
     vy: 0,
     dragging: false,
@@ -66,8 +93,6 @@ export function EditionReader({
     lastY: 0,
     lastTime: 0,
   });
-
-  const pool = useMemo(() => GALLERY_POOL, []);
 
   useEffect(() => {
     const c = camRef.current;
@@ -93,7 +118,7 @@ export function EditionReader({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isActive, onBackToCollection]);
 
-  // Truly infinite 3D fisheye rAF loop (cursor-movement glide + touch inertia)
+  // Truly infinite 3D fisheye rAF loop (cursor-glide + touch inertia + mobile gyro parallax)
   useEffect(() => {
     if (!isActive && !isEntering) return;
 
@@ -113,7 +138,6 @@ export function EditionReader({
       const cellW = isMobile ? 220 : 310;
       const cellH = isMobile ? 310 : 430;
 
-      // Cursor movement glides the infinite gallery without needing to click/drag
       if (c.cursorActive && !c.dragging) {
         const gx = deadzone(c.cursorNx, 0.12);
         const gy = deadzone(c.cursorNy, 0.12);
@@ -139,6 +163,8 @@ export function EditionReader({
           ? 1
           : 0;
 
+      const { gx: gyroX, gy: gyroY } = gyroRef.current;
+
       const centerCol = Math.round(-c.x / cellW);
       const centerRow = Math.round(-c.y / cellH);
 
@@ -154,20 +180,20 @@ export function EditionReader({
 
           if (!cellEl) continue;
 
-          const sx = gridCol * cellW + c.x;
-          const sy = gridRow * cellH + c.y;
+          // Subtle mobile gyro parallax shift
+          const sx = gridCol * cellW + c.x + gyroX * 26 * arrange;
+          const sy = gridRow * cellH + c.y + gyroY * 20 * arrange;
 
           const nx = sx / Math.max(320, vw * 0.55);
           const ny = sy / Math.max(320, vh * 0.55);
           const dist2 = nx * nx + ny * ny;
           const dist = Math.sqrt(dist2);
 
-          const rotY = nx * -20;
-          const rotX = ny * 16;
+          const rotY = nx * -20 + gyroX * 4 * arrange;
+          const rotX = ny * 16 - gyroY * 3 * arrange;
           const tz = -dist2 * (isMobile ? 95 : 155);
           const gridScale = Math.max(0.76, 1 - dist * 0.085);
 
-          // When arrange < 1 (opening or closing), cards stack neatly at center and fan/unstack outward
           const stackZ = -(cOff * cOff + rOff * rOff) * 4;
           const stackFan = (cOff * 3.5 + rOff * 1.5) * (1 - arrange);
           const curX = sx * arrange;
@@ -177,7 +203,6 @@ export function EditionReader({
           const curRotX = rotX * arrange;
           const curScale = 0.88 * (1 - arrange) + gridScale * arrange;
 
-          // Hide outermost wrapping edge completely off-screen so wrap-around is never visible
           const offscreenX = Math.abs(sx) > vw * 0.78 + cellW;
           const offscreenY = Math.abs(sy) > vh * 0.78 + cellH;
           cellEl.style.opacity = offscreenX || offscreenY ? '0' : '1';
@@ -197,7 +222,11 @@ export function EditionReader({
           );
 
           if (imgEl) {
-            const poolIdx = mod(gridCol * 3 + gridRow * 5, pool.length);
+            // Prime-stride non-adjacent-duplicate mapping across all 16 randomized pages
+            const poolIdx = mod(
+              gridCol * 5 + gridRow * 11 + Math.floor(gridRow / 3) * 3,
+              pool.length
+            );
             const targetSrc = pool[poolIdx];
             if (imgEl.dataset.src !== targetSrc) {
               imgEl.dataset.src = targetSrc;
@@ -212,15 +241,14 @@ export function EditionReader({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isActive, isEntering, pool]);
+  }, [gyroRef, isActive, isEntering, pool, projectViewRef]);
 
-  // Cursor-movement glide (mouse) + touch swipe + wheel
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse') return; // Mouse moves without dragging
+      if (e.pointerType === 'mouse') return;
       if ((e.target as HTMLElement | null)?.closest('button')) return;
 
       const c = camRef.current;

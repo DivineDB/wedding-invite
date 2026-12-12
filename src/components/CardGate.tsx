@@ -71,6 +71,8 @@ export function CardGate({ guestName, onUnseal, onOpened }: CardGateProps) {
           <img
             src="/art/envelope-open.png"
             alt="Handcrafted cotton envelope sealed with a terracotta P & J wax seal"
+            fetchPriority="high"
+            decoding="async"
             className="pointer-events-none block h-auto w-full object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_82%_82%_at_50%_50%,black_65%,transparent_98%)]"
           />
 

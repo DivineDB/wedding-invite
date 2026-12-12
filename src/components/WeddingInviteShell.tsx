@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGuestParams } from "@/hooks/useGuestParams";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { CardGate } from "@/components/CardGate";
@@ -9,12 +9,46 @@ import { EditorialInvite } from "@/components/EditorialInvite";
 import { CeremonyDeck } from "@/components/CeremonyDeck";
 import { FooterAndRsvp } from "@/components/FooterAndRsvp";
 
+const CORE_ART_ASSETS = [
+  "/art/ganeshicon.png",
+  "/art/envelope-open.png",
+  "/art/haveli-hero.png",
+  "/art/editorial-margins.png",
+  "/art/card-toile-back.png",
+  "/art/jharokha-footer.png",
+];
+
 export function WeddingInviteShell() {
   const { guestName, side } = useGuestParams();
   const [hasUnsealed, setHasUnsealed] = useState(false);
   const [gateOpened, setGateOpened] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [loadedCount, setLoadedCount] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    CORE_ART_ASSETS.forEach((src) => {
+      const img = new Image();
+      const markDone = () => {
+        if (!cancelled) {
+          setLoadedCount((prev) => prev + 1);
+        }
+      };
+      img.onload = markDone;
+      img.onerror = markDone;
+      img.src = src;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const loadProgress = Math.min(
+    100,
+    Math.round((loadedCount / CORE_ART_ASSETS.length) * 100)
+  );
+  const imagesReady = loadedCount >= CORE_ART_ASSETS.length;
 
   const toggleAudio = () => {
     const audio = audioRef.current;
@@ -51,6 +85,19 @@ export function WeddingInviteShell() {
             aria-hidden="true"
             className="cotton-grain pointer-events-none absolute inset-0 z-40"
           />
+
+          {/* Minimal top hairline loading bar while core illustrations load */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-50 h-[2px] overflow-hidden bg-[#8C621E]/15 transition-opacity duration-500 ${
+              imagesReady ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <div
+              className="h-full bg-gradient-to-r from-[#C6922C] to-[#7A281D] transition-all duration-300 ease-out"
+              style={{ width: `${loadProgress}%` }}
+            />
+          </div>
 
           {/* Inside-Card Envelope Gate */}
           {!gateOpened && (

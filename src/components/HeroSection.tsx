@@ -74,6 +74,8 @@ export function HeroSection({ isPlaying, onToggleAudio }: HeroSectionProps) {
 					<img
 						src="/art/haveli-hero.png"
 						alt="Monumental sandstone haveli courtyard with cascading green vines and couple walking at the base"
+						fetchPriority="high"
+						decoding="async"
 						className="block h-auto w-full object-contain"
 					/>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useGyroParallax } from './useGyroParallax';
 
 export type ShowcaseMode = 'collection' | 'opening' | 'entering' | 'reading';
 
@@ -59,6 +60,7 @@ export function useCarouselPhysics({
 
   const activeIndexRef = useRef(0);
   const modeRef = useRef<ShowcaseMode>('collection');
+  const gyroRef = useGyroParallax(true);
 
   // Physics & animation state stored in mutable ref for zero-re-render 60/120fps rAF loop
   const stateRef = useRef({
@@ -620,6 +622,9 @@ export function useCarouselPhysics({
         const fanRotY = clamp(offset, -1, 1) * -48;
         const turnY = isCentered ? s.turn : 0;
         const tiltX = isCentered ? s.tilt : 0;
+        const gyroIdle = isCentered && modeRef.current === 'collection' && !s.pointerDown;
+        const gyroRotY = gyroIdle ? gyroRef.current.gx * 7 : 0;
+        const gyroRotX = gyroIdle ? -gyroRef.current.gy * 5 : 0;
 
         // Pick & neighbor fade during opening
         const pickZ = isCentered ? s.pick * 26 : -absOffset * 35;
@@ -629,8 +634,8 @@ export function useCarouselPhysics({
           ? reveal
           : Math.max(0, (1 - clamp((absOffset - 3.6) * 0.55, 0, 1)) * reveal * (1 - s.pick * 0.92));
 
-        const totalRotY = fanRotY + turnY + revealRotY;
-        const totalRotX = tiltX + revealRotX;
+        const totalRotY = fanRotY + turnY + revealRotY + gyroRotY;
+        const totalRotX = tiltX + revealRotX + gyroRotX;
 
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(Math.round(100 - absOffset * 10 + (isCentered ? 50 : 0)));
@@ -667,7 +672,7 @@ export function useCarouselPhysics({
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [caseRefs, count, portalWashRef, projectViewRef, stageRef]);
+  }, [caseRefs, count, gyroRef, portalWashRef, projectViewRef, stageRef]);
 
   return {
     activeIndex,

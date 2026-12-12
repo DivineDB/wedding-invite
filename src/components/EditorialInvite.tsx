@@ -67,17 +67,17 @@ export function EditorialInvite({ guestName }: EditorialInviteProps) {
   return (
     <section
       aria-label="Wedding Invitation Sheet"
-      className="relative flex min-h-[100dvh] w-full flex-col justify-center bg-[#F6EFDD]"
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#F6EFDD] sm:h-auto"
     >
-      <div className="relative w-full">
+      <div className="relative h-full w-full">
         <img
           src="/art/editorial-margins.png"
           alt="Sepia temple pillar, gopuram, and terracotta lotus-hand woodblock stamp"
-          className="pointer-events-none block h-auto w-full"
+          className="pointer-events-none block h-full w-full object-cover object-center sm:h-auto sm:object-contain"
         />
 
         {/* Central cream safe-zone corridor */}
-        <div className="absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center pb-[12%] pl-[20%] pr-[22%] pt-[24%] text-center">
+        <div className="absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center pb-[10%] pl-[18%] pr-[20%] pt-[22%] text-center">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
