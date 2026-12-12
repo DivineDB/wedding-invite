@@ -35,9 +35,9 @@ const GALLERY_POOL = [
   '/covers/cover-06.jpg',
 ];
 
-const COLS = 7;
-const ROWS = 7;
-const TOTAL_SLOTS = COLS * ROWS;
+const GRID_DIM = 9;
+const HALF_DIM = 4;
+const TOTAL_SLOTS = GRID_DIM * GRID_DIM;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -62,6 +62,31 @@ function shuffleArray<T>(arr: readonly T[]): T[] {
   return copy;
 }
 
+/**
+ * Builds a deterministic 9x9 tile assignment from the randomized 16-image pool
+ * such that no two horizontally or vertically adjacent tiles (including wrap) match.
+ */
+function buildTileSources(shuffledPool: string[]): string[] {
+  const result = new Array<string>(TOTAL_SLOTS);
+  for (let r = 0; r < GRID_DIM; r++) {
+    for (let c = 0; c < GRID_DIM; c++) {
+      let idx = (r * 5 + c * 3) % shuffledPool.length;
+      const left = c > 0 ? result[r * GRID_DIM + (c - 1)] : null;
+      const up = r > 0 ? result[(r - 1) * GRID_DIM + c] : null;
+      let guard = 0;
+      while (
+        (shuffledPool[idx] === left || shuffledPool[idx] === up) &&
+        guard < shuffledPool.length
+      ) {
+        idx = (idx + 1) % shuffledPool.length;
+        guard++;
+      }
+      result[r * GRID_DIM + c] = shuffledPool[idx];
+    }
+  }
+  return result;
+}
+
 export function EditionReader({
   edition,
   isActive,
@@ -71,13 +96,15 @@ export function EditionReader({
 }: EditionReaderProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const cellRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const gyroRef = useGyroParallax(isActive || isEntering);
 
-  const [pool, setPool] = useState<string[]>(GALLERY_POOL);
+  // Persistent 9x9 slot sources — never mutated during panning/zooming (zero black-flash decode!)
+  const [slotSources, setSlotSources] = useState<string[]>(() =>
+    buildTileSources(GALLERY_POOL)
+  );
 
   useEffect(() => {
-    setPool(shuffleArray(GALLERY_POOL));
+    setSlotSources(buildTileSources(shuffleArray(GALLERY_POOL)));
   }, [edition.slug]);
 
   const camRef = useRef({
@@ -92,7 +119,6 @@ export function EditionReader({
     cursorActive: false,
     vx: 0,
     vy: 0,
-    // Multi-touch pointers for smooth pinch-to-zoom & pan
     touches: new Map<number, { x: number; y: number }>(),
     pinching: false,
     pinchStartDist: 0,
@@ -132,7 +158,7 @@ export function EditionReader({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isActive, onBackToCollection]);
 
-  // Truly infinite 3D fisheye rAF loop (cursor-glide + pinch-zoom + touch inertia + gyro)
+  // Truly infinite 3D fisheye rAF loop with persistent 9x9 toroidal slots
   useEffect(() => {
     if (!isActive && !isEntering) return;
 
@@ -186,16 +212,16 @@ export function EditionReader({
       const centerCol = Math.round(-c.x / cellW);
       const centerRow = Math.round(-c.y / cellH);
 
-      let idx = 0;
-      for (let rOff = -3; rOff <= 3; rOff++) {
-        for (let cOff = -3; cOff <= 3; cOff++) {
+      for (let rOff = -HALF_DIM; rOff <= HALF_DIM; rOff++) {
+        for (let cOff = -HALF_DIM; cOff <= HALF_DIM; cOff++) {
           const gridCol = centerCol + cOff;
           const gridRow = centerRow + rOff;
-          const cellEl = cellRefs.current[idx];
-          const imgEl = imgRefs.current[idx];
-          const slotIndex = idx;
-          idx++;
 
+          // Persistent toroidal slot index — img.src NEVER swaps during pan/zoom!
+          const slotRow = mod(gridRow, GRID_DIM);
+          const slotCol = mod(gridCol, GRID_DIM);
+          const slotIdx = slotRow * GRID_DIM + slotCol;
+          const cellEl = cellRefs.current[slotIdx];
           if (!cellEl) continue;
 
           const sx = gridCol * cellW + c.x + gyroX * 26 * arrange;
@@ -234,21 +260,9 @@ export function EditionReader({
           )}deg) rotateZ(${stackFan.toFixed(2)}deg) scale(${curScale.toFixed(4)})`;
           cellEl.style.zIndex = String(
             arrange < 0.99
-              ? 120 - (Math.abs(cOff) + Math.abs(rOff)) * 10 - (slotIndex % 3)
+              ? 120 - (Math.abs(cOff) + Math.abs(rOff)) * 10 - (slotIdx % 3)
               : Math.round(100 - dist * 20)
           );
-
-          if (imgEl) {
-            const poolIdx = mod(
-              gridCol * 5 + gridRow * 11 + Math.floor(gridRow / 3) * 3,
-              pool.length
-            );
-            const targetSrc = pool[poolIdx];
-            if (imgEl.dataset.src !== targetSrc) {
-              imgEl.dataset.src = targetSrc;
-              imgEl.src = targetSrc;
-            }
-          }
         }
       }
 
@@ -257,7 +271,7 @@ export function EditionReader({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [gyroRef, isActive, isEntering, pool, projectViewRef]);
+  }, [gyroRef, isActive, isEntering, projectViewRef]);
 
   // Multi-touch pinch-to-zoom + 1-finger pan + desktop cursor-glide + wheel zoom
   useEffect(() => {
@@ -323,7 +337,6 @@ export function EditionReader({
         const nextZoom = clamp(c.pinchStartZoom * (dist / c.pinchStartDist), 0.55, 2.2);
         const zoomRatio = nextZoom / prevZoom;
 
-        // Zoom smoothly around viewport center + slight midpoint pan
         c.targetX = c.targetX * zoomRatio + (midX - c.lastMidX);
         c.targetY = c.targetY * zoomRatio + (midY - c.lastMidY);
         c.targetZoom = nextZoom;
@@ -428,7 +441,7 @@ export function EditionReader({
       </button>
 
       <div ref={viewportRef} className="gallery-viewport">
-        {Array.from({ length: TOTAL_SLOTS }).map((_, i) => (
+        {slotSources.map((src, i) => (
           <div
             key={i}
             ref={(el) => {
@@ -437,14 +450,7 @@ export function EditionReader({
             className="gallery-cell gallery-cell--fisheye"
           >
             <div className="gallery-frame">
-              <img
-                ref={(el) => {
-                  imgRefs.current[i] = el;
-                }}
-                src={pool[i % pool.length]}
-                alt=""
-                draggable={false}
-              />
+              <img src={src} alt="" decoding="sync" draggable={false} />
             </div>
           </div>
         ))}

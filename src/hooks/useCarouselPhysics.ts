@@ -366,7 +366,9 @@ export function useCarouselPhysics({
 
       if (s.pointerMode === 'turn') {
         s.targetTurn = s.startTurn + (e.clientX - s.startX) * 0.42;
-        s.targetTilt = clamp(s.startTilt - (e.clientY - s.startY) * 0.28, -32, 32);
+        // Account for 180deg Y-turn so vertical drag always follows screen up/down naturally
+        const facingSign = Math.cos((s.targetTurn * Math.PI) / 180) >= 0 ? -1 : 1;
+        s.targetTilt = clamp(s.targetTilt + dy * 0.28 * facingSign, -32, 32);
         s.lastTurnInteractionTime = now;
       } else if (s.pointerMode === 'carousel') {
         const stageW = stage.clientWidth || 1000;
@@ -622,9 +624,19 @@ export function useCarouselPhysics({
         const fanRotY = clamp(offset, -1, 1) * -48;
         const turnY = isCentered ? s.turn : 0;
         const tiltX = isCentered ? s.tilt : 0;
-        const gyroIdle = isCentered && modeRef.current === 'collection' && !s.pointerDown;
-        const gyroRotY = gyroIdle ? gyroRef.current.gx * 7 : 0;
-        const gyroRotX = gyroIdle ? -gyroRef.current.gy * 5 : 0;
+        const shelfGyroActive = modeRef.current === 'collection' && !s.pointerDown;
+        const gyroRotY = shelfGyroActive
+          ? isCentered
+            ? gyroRef.current.gx * 11
+            : gyroRef.current.gx * 3.5
+          : 0;
+        const gyroRotX = shelfGyroActive
+          ? isCentered
+            ? -gyroRef.current.gy * 8
+            : -gyroRef.current.gy * 2.5
+          : 0;
+        const gyroShiftX = shelfGyroActive && isCentered ? gyroRef.current.gx * 10 : 0;
+        const gyroShiftY = shelfGyroActive && isCentered ? gyroRef.current.gy * 7 : 0;
 
         // Pick & neighbor fade during opening
         const pickZ = isCentered ? s.pick * 26 : -absOffset * 35;
@@ -640,7 +652,12 @@ export function useCarouselPhysics({
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(Math.round(100 - absOffset * 10 + (isCentered ? 50 : 0)));
         el.style.pointerEvents = opacity > 0.15 && absOffset < 3.5 ? 'auto' : 'none';
-        el.style.transform = `translate3d(${x.toFixed(2)}px, ${(revealY + pickY + neighborDropY).toFixed(2)}px, ${pickZ.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+        el.style.transform = `translate3d(${(x + gyroShiftX).toFixed(2)}px, ${(
+          revealY +
+          pickY +
+          neighborDropY +
+          gyroShiftY
+        ).toFixed(2)}px, ${pickZ.toFixed(2)}px) scale(${scale.toFixed(4)})`;
 
         // Apply perspective(2400px) + 3D rotation directly on .album-body
         const bodyEl = el.querySelector('.album-body') as HTMLElement | null;

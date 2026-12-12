@@ -3,9 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 interface GyroState {
-  /** Normalized horizontal tilt in [-1, 1] */
   gx: number;
-  /** Normalized vertical tilt in [-1, 1] */
   gy: number;
 }
 
@@ -13,93 +11,103 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+// Module-level shared gyro state so permission granted on envelope tap
+// is immediately active when the gallery opens (zero extra drag needed).
+const sharedTarget: GyroState = { gx: 0, gy: 0 };
+const sharedSmoothed: GyroState = { gx: 0, gy: 0 };
+let baseBeta: number | null = null;
+let baseGamma: number | null = null;
+let isListening = false;
+let gestureBound = false;
+let sharedRafId = 0;
+let activeSubscribers = 0;
+
+function onOrientation(e: DeviceOrientationEvent) {
+  if (e.beta == null || e.gamma == null) return;
+  if (baseBeta === null) baseBeta = e.beta;
+  if (baseGamma === null) baseGamma = e.gamma;
+
+  sharedTarget.gx = clamp((e.gamma - baseGamma) / 18, -1, 1);
+  sharedTarget.gy = clamp((e.beta - baseBeta) / 18, -1, 1);
+}
+
+function startSharedListening() {
+  if (isListening || typeof window === 'undefined') return;
+  isListening = true;
+  window.addEventListener('deviceorientation', onOrientation, { passive: true });
+}
+
+function ensureGesturePermission() {
+  if (typeof window === 'undefined' || isListening || gestureBound) return;
+  const DOE = window.DeviceOrientationEvent as unknown as {
+    requestPermission?: () => Promise<'granted' | 'denied'>;
+  };
+
+  if (DOE && typeof DOE.requestPermission === 'function') {
+    gestureBound = true;
+    const onGesture = async () => {
+      try {
+        const res = await DOE.requestPermission!();
+        if (res === 'granted') {
+          startSharedListening();
+          cleanupGesture();
+        }
+      } catch {
+        // Keep listener if not yet in valid user gesture
+      }
+    };
+    const cleanupGesture = () => {
+      window.removeEventListener('pointerdown', onGesture, true);
+      window.removeEventListener('touchend', onGesture, true);
+      window.removeEventListener('click', onGesture, true);
+    };
+    window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+    window.addEventListener('touchend', onGesture, { capture: true, passive: true });
+    window.addEventListener('click', onGesture, { capture: true, passive: true });
+  } else if ('DeviceOrientationEvent' in window) {
+    startSharedListening();
+  }
+}
+
+function ensureSharedRaf() {
+  if (sharedRafId || typeof window === 'undefined') return;
+  let lastTime = performance.now();
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    const alpha = 1 - Math.exp(-8 * dt);
+    sharedSmoothed.gx += (sharedTarget.gx - sharedSmoothed.gx) * alpha;
+    sharedSmoothed.gy += (sharedTarget.gy - sharedSmoothed.gy) * alpha;
+    if (activeSubscribers > 0) {
+      sharedRafId = requestAnimationFrame(tick);
+    } else {
+      sharedRafId = 0;
+    }
+  };
+  sharedRafId = requestAnimationFrame(tick);
+}
+
 /**
- * Tracks mobile DeviceOrientation (gyroscope) with resting-angle calibration,
- * iOS 13+ permission request on first touch, and prefers-reduced-motion guard.
- * Returns a mutable ref for zero-re-render 60/120fps rAF reads.
+ * Shared mobile DeviceOrientation (gyroscope) parallax hook.
+ * Calibrates on first reading, requests iOS permission on first tap anywhere
+ * (including tapping the envelope), and immediately streams to the gallery.
  */
 export function useGyroParallax(enabled = true) {
-  const gyroRef = useRef<GyroState>({ gx: 0, gy: 0 });
-  const targetRef = useRef<GyroState>({ gx: 0, gy: 0 });
+  const gyroRef = useRef<GyroState>(sharedSmoothed);
 
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let baseBeta: number | null = null;
-    let baseGamma: number | null = null;
-    let listening = false;
-    let rafId = 0;
-    let lastTime = performance.now();
-
-    const onOrientation = (e: DeviceOrientationEvent) => {
-      if (e.beta == null || e.gamma == null) return;
-      if (baseBeta === null) baseBeta = e.beta;
-      if (baseGamma === null) baseGamma = e.gamma;
-
-      // Subtle +-25deg range mapped to [-1, 1]
-      const dGamma = clamp((e.gamma - baseGamma) / 25, -1, 1);
-      const dBeta = clamp((e.beta - baseBeta) / 25, -1, 1);
-
-      targetRef.current.gx = dGamma;
-      targetRef.current.gy = dBeta;
-    };
-
-    const startListening = () => {
-      if (listening) return;
-      listening = true;
-      window.addEventListener('deviceorientation', onOrientation, { passive: true });
-    };
-
-    // iOS 13+ requires requestPermission() inside a user gesture
-    const maybeRequestPermission = async () => {
-      const DOE = window.DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<'granted' | 'denied'>;
-      };
-      if (DOE && typeof DOE.requestPermission === 'function') {
-        try {
-          const res = await DOE.requestPermission();
-          if (res === 'granted') startListening();
-        } catch {
-          // Ignore denied/unavailable
-        }
-      } else {
-        startListening();
-      }
-    };
-
-    const DOE = window.DeviceOrientationEvent as unknown as {
-      requestPermission?: () => Promise<'granted' | 'denied'>;
-    };
-    if (DOE && typeof DOE.requestPermission === 'function') {
-      window.addEventListener('pointerdown', maybeRequestPermission, {
-        once: true,
-        passive: true,
-      });
-    } else if ('DeviceOrientationEvent' in window) {
-      startListening();
-    }
-
-    // Smooth exponential damping
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      const alpha = 1 - Math.exp(-8 * dt);
-      gyroRef.current.gx += (targetRef.current.gx - gyroRef.current.gx) * alpha;
-      gyroRef.current.gy += (targetRef.current.gy - gyroRef.current.gy) * alpha;
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
+    gyroRef.current = sharedSmoothed;
+    activeSubscribers++;
+    ensureGesturePermission();
+    ensureSharedRaf();
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('pointerdown', maybeRequestPermission);
-      if (listening) {
-        window.removeEventListener('deviceorientation', onOrientation);
-      }
+      activeSubscribers = Math.max(0, activeSubscribers - 1);
     };
   }, [enabled]);
 
   return gyroRef;
 }
-
