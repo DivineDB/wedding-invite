@@ -39,6 +39,10 @@ const COLS = 7;
 const ROWS = 7;
 const TOTAL_SLOTS = COLS * ROWS;
 
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
 function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
@@ -70,7 +74,6 @@ export function EditionReader({
   const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const gyroRef = useGyroParallax(isActive || isEntering);
 
-  // Start deterministic for SSR hydration, then randomize on client mount/edition switch
   const [pool, setPool] = useState<string[]>(GALLERY_POOL);
 
   useEffect(() => {
@@ -80,15 +83,22 @@ export function EditionReader({
   const camRef = useRef({
     x: 0,
     y: 0,
+    zoom: 1,
     targetX: 0,
     targetY: 0,
+    targetZoom: 1,
     cursorNx: 0,
     cursorNy: 0,
     cursorActive: false,
     vx: 0,
     vy: 0,
-    dragging: false,
-    pointerId: -1,
+    // Multi-touch pointers for smooth pinch-to-zoom & pan
+    touches: new Map<number, { x: number; y: number }>(),
+    pinching: false,
+    pinchStartDist: 0,
+    pinchStartZoom: 1,
+    lastMidX: 0,
+    lastMidY: 0,
     lastX: 0,
     lastY: 0,
     lastTime: 0,
@@ -98,12 +108,16 @@ export function EditionReader({
     const c = camRef.current;
     c.x = 0;
     c.y = 0;
+    c.zoom = 1;
     c.targetX = 0;
     c.targetY = 0;
+    c.targetZoom = 1;
     c.vx = 0;
     c.vy = 0;
     c.cursorNx = 0;
     c.cursorNy = 0;
+    c.touches.clear();
+    c.pinching = false;
   }, [edition.slug]);
 
   useEffect(() => {
@@ -118,7 +132,7 @@ export function EditionReader({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isActive, onBackToCollection]);
 
-  // Truly infinite 3D fisheye rAF loop (cursor-glide + touch inertia + mobile gyro parallax)
+  // Truly infinite 3D fisheye rAF loop (cursor-glide + pinch-zoom + touch inertia + gyro)
   useEffect(() => {
     if (!isActive && !isEntering) return;
 
@@ -134,16 +148,14 @@ export function EditionReader({
       const vw = vp?.clientWidth || window.innerWidth;
       const vh = vp?.clientHeight || window.innerHeight;
       const isMobile = vw < 768;
+      const isTouching = c.touches.size > 0;
 
-      const cellW = isMobile ? 220 : 310;
-      const cellH = isMobile ? 310 : 430;
-
-      if (c.cursorActive && !c.dragging) {
+      if (c.cursorActive && !isTouching) {
         const gx = deadzone(c.cursorNx, 0.12);
         const gy = deadzone(c.cursorNy, 0.12);
         c.targetX += -gx * 480 * dt;
         c.targetY += -gy * 420 * dt;
-      } else if (!c.dragging) {
+      } else if (!isTouching) {
         c.targetX += c.vx * dt;
         c.targetY += c.vy * dt;
         const friction = Math.exp(-5.5 * dt);
@@ -154,6 +166,12 @@ export function EditionReader({
       const alpha = 1 - Math.exp(-16 * dt);
       c.x += (c.targetX - c.x) * alpha;
       c.y += (c.targetY - c.y) * alpha;
+      c.zoom += (c.targetZoom - c.zoom) * alpha;
+
+      const baseCellW = isMobile ? 220 : 310;
+      const baseCellH = isMobile ? 310 : 430;
+      const cellW = baseCellW * c.zoom;
+      const cellH = baseCellH * c.zoom;
 
       const arrangeRaw = projectViewRef.current?.style.getPropertyValue('--gallery-arrange');
       const arrange =
@@ -180,7 +198,6 @@ export function EditionReader({
 
           if (!cellEl) continue;
 
-          // Subtle mobile gyro parallax shift
           const sx = gridCol * cellW + c.x + gyroX * 26 * arrange;
           const sy = gridRow * cellH + c.y + gyroY * 20 * arrange;
 
@@ -206,8 +223,8 @@ export function EditionReader({
           const offscreenX = Math.abs(sx) > vw * 0.78 + cellW;
           const offscreenY = Math.abs(sy) > vh * 0.78 + cellH;
           cellEl.style.opacity = offscreenX || offscreenY ? '0' : '1';
-          cellEl.style.width = `${cellW}px`;
-          cellEl.style.height = `${cellH}px`;
+          cellEl.style.width = `${cellW.toFixed(1)}px`;
+          cellEl.style.height = `${cellH.toFixed(1)}px`;
           cellEl.style.transform = `translate(-50%, -50%) perspective(1200px) translate3d(${curX.toFixed(
             1
           )}px, ${curY.toFixed(1)}px, ${curZ.toFixed(
@@ -222,7 +239,6 @@ export function EditionReader({
           );
 
           if (imgEl) {
-            // Prime-stride non-adjacent-duplicate mapping across all 16 randomized pages
             const poolIdx = mod(
               gridCol * 5 + gridRow * 11 + Math.floor(gridRow / 3) * 3,
               pool.length
@@ -243,22 +259,49 @@ export function EditionReader({
     return () => cancelAnimationFrame(rafId);
   }, [gyroRef, isActive, isEntering, pool, projectViewRef]);
 
+  // Multi-touch pinch-to-zoom + 1-finger pan + desktop cursor-glide + wheel zoom
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
+
+    const getPinchMetrics = () => {
+      const pts = Array.from(camRef.current.touches.values());
+      const [p1, p2] = pts;
+      return {
+        dist: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+        midX: (p1.x + p2.x) / 2,
+        midY: (p1.y + p2.y) / 2,
+      };
+    };
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') return;
       if ((e.target as HTMLElement | null)?.closest('button')) return;
 
       const c = camRef.current;
-      c.dragging = true;
-      c.pointerId = e.pointerId;
-      c.lastX = e.clientX;
-      c.lastY = e.clientY;
-      c.lastTime = performance.now();
+      c.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       c.vx = 0;
       c.vy = 0;
+
+      if (c.touches.size === 1) {
+        c.pinching = false;
+        c.lastX = e.clientX;
+        c.lastY = e.clientY;
+        c.lastTime = performance.now();
+      } else if (c.touches.size === 2) {
+        c.pinching = true;
+        const { dist, midX, midY } = getPinchMetrics();
+        c.pinchStartDist = Math.max(10, dist);
+        c.pinchStartZoom = c.targetZoom;
+        c.lastMidX = midX;
+        c.lastMidY = midY;
+      }
+
+      try {
+        vp.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -271,20 +314,37 @@ export function EditionReader({
         return;
       }
 
-      if (!c.dragging || e.pointerId !== c.pointerId) return;
-      const now = performance.now();
-      const dt = Math.max(0.004, (now - c.lastTime) / 1000);
-      const dx = e.clientX - c.lastX;
-      const dy = e.clientY - c.lastY;
+      if (!c.touches.has(e.pointerId)) return;
+      c.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-      c.targetX += dx;
-      c.targetY += dy;
-      c.vx = c.vx * 0.6 + (dx / dt) * 0.4;
-      c.vy = c.vy * 0.6 + (dy / dt) * 0.4;
+      if (c.touches.size === 2) {
+        const { dist, midX, midY } = getPinchMetrics();
+        const prevZoom = c.targetZoom;
+        const nextZoom = clamp(c.pinchStartZoom * (dist / c.pinchStartDist), 0.55, 2.2);
+        const zoomRatio = nextZoom / prevZoom;
 
-      c.lastX = e.clientX;
-      c.lastY = e.clientY;
-      c.lastTime = now;
+        // Zoom smoothly around viewport center + slight midpoint pan
+        c.targetX = c.targetX * zoomRatio + (midX - c.lastMidX);
+        c.targetY = c.targetY * zoomRatio + (midY - c.lastMidY);
+        c.targetZoom = nextZoom;
+
+        c.lastMidX = midX;
+        c.lastMidY = midY;
+      } else if (c.touches.size === 1 && !c.pinching) {
+        const now = performance.now();
+        const dt = Math.max(0.004, (now - c.lastTime) / 1000);
+        const dx = e.clientX - c.lastX;
+        const dy = e.clientY - c.lastY;
+
+        c.targetX += dx;
+        c.targetY += dy;
+        c.vx = c.vx * 0.6 + (dx / dt) * 0.4;
+        c.vy = c.vy * 0.6 + (dy / dt) * 0.4;
+
+        c.lastX = e.clientX;
+        c.lastY = e.clientY;
+        c.lastTime = now;
+      }
     };
 
     const onPointerLeave = () => {
@@ -293,15 +353,40 @@ export function EditionReader({
 
     const onPointerUp = (e: PointerEvent) => {
       const c = camRef.current;
-      if (!c.dragging || e.pointerId !== c.pointerId) return;
-      c.dragging = false;
+      if (!c.touches.has(e.pointerId)) return;
+      c.touches.delete(e.pointerId);
+
+      try {
+        vp.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+
+      if (c.touches.size === 1) {
+        const remaining = Array.from(c.touches.values())[0];
+        c.pinching = false;
+        c.lastX = remaining.x;
+        c.lastY = remaining.y;
+        c.lastTime = performance.now();
+      } else if (c.touches.size === 0) {
+        c.pinching = false;
+      }
     };
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const c = camRef.current;
-      c.targetX -= e.deltaX;
-      c.targetY -= e.deltaY;
+      if (e.ctrlKey || e.metaKey) {
+        const prevZoom = c.targetZoom;
+        const nextZoom = clamp(prevZoom - e.deltaY * 0.0025, 0.55, 2.2);
+        const ratio = nextZoom / prevZoom;
+        c.targetX *= ratio;
+        c.targetY *= ratio;
+        c.targetZoom = nextZoom;
+      } else {
+        c.targetX -= e.deltaX;
+        c.targetY -= e.deltaY;
+      }
     };
 
     vp.addEventListener('pointerdown', onPointerDown);
