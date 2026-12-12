@@ -6,6 +6,10 @@ import {
   Tiro_Devanagari_Hindi,
 } from "next/font/google";
 import "./globals.css";
+import "@fontsource/instrument-serif";
+import "@fontsource/source-code-pro/400.css";
+import "@fontsource/source-code-pro/500.css";
+import "../styles/showcase.css";
 import { weddingConfig } from "@/config/wedding";
 
 const fraunces = Fraunces({

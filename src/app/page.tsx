@@ -1,26 +1,54 @@
-import { Suspense } from "react";
-import { WeddingInviteShell } from "@/components/WeddingInviteShell";
+import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#D8C7A8] px-0 sm:px-4">
-          <div className="relative flex w-full max-w-[430px] flex-col items-center rounded-none sm:rounded-[24px] bg-[#F7F2E7] px-6 py-16 text-center shadow-[0_24px_60px_-15px_rgba(28,25,23,0.28)]">
-            <span className="font-devanagari text-[13px] text-[#7A281D]">
-              ॥ श्री गणेशाय नमः ॥
-            </span>
-            <p className="font-sculptural mt-4 text-[26px] font-semibold text-[#7A281D]">
-              Pragati &amp; Rishab
-            </p>
-            <p className="mt-2 font-sans text-[13px] text-[#1C1917]">
-              Unfolding your invitation...
-            </p>
+    <main className="minimal-home-page">
+      <header className="portfolio-header work-index-header">
+        <Link href="/" className="brand-link" aria-label="MY INVITE STUDIO home">
+          <div className="brand-mark brand-mark--horizontal">
+            <svg
+              className="brand-symbol"
+              viewBox="0 0 88 48"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M4 44V4H44V44" stroke="currentColor" strokeWidth="2" />
+              <path d="M44 14H64V44" stroke="currentColor" strokeWidth="2" />
+              <path d="M64 29H84V44" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            <div className="brand-wordmark">
+              <span>MY INVITE</span>
+              <span>STUDIO</span>
+            </div>
           </div>
+        </Link>
+
+        <nav className="minimal-home-nav" aria-label="Primary">
+          <Link href="/work" className="minimal-nav-btn">
+            WORK
+          </Link>
+          <Link href="/also-work" className="minimal-nav-btn">
+            ALSO WORK
+          </Link>
+        </nav>
+      </header>
+
+      <section className="minimal-home-hero">
+        <p className="minimal-home-kicker">BESPOKE DIGITAL EDITIONS · 2026</p>
+        <h1 className="minimal-home-title">
+          Luxury wedding invites,
+          <br />
+          custom made.
+        </h1>
+        <div className="minimal-home-actions">
+          <Link href="/work" className="minimal-cta-btn">
+            Work →
+          </Link>
+          <Link href="/also-work" className="minimal-cta-btn minimal-cta-btn--ghost">
+            Also Work →
+          </Link>
         </div>
-      }
-    >
-      <WeddingInviteShell />
-    </Suspense>
+      </section>
+    </main>
   );
 }
