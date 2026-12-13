@@ -72,10 +72,10 @@ export function ShowcaseClient() {
               variants={{
                 hidden: {},
                 visible: {
-                  transition: { staggerChildren: 0.045 },
+                  transition: { staggerChildren: 0.026 },
                 },
                 exit: {
-                  transition: { staggerChildren: 0.02, staggerDirection: -1 },
+                  transition: { staggerChildren: 0.012, staggerDirection: -1 },
                 },
               }}
             >
@@ -85,23 +85,23 @@ export function ShowcaseClient() {
                     key={`${activeEdition.slug}-cat-${idx}`}
                     className="title-word"
                     variants={{
-                      hidden: { opacity: 0, y: 7, filter: 'blur(6px)' },
+                      hidden: { opacity: 0, y: 6, filter: 'blur(5px)' },
                       visible: {
                         opacity: 1,
                         y: 0,
                         filter: 'blur(0px)',
                         transition: {
                           type: 'spring',
-                          stiffness: 260,
-                          damping: 26,
-                          mass: 0.65,
+                          stiffness: 380,
+                          damping: 30,
+                          mass: 0.52,
                         },
                       },
                       exit: {
                         opacity: 0,
-                        y: -5,
-                        filter: 'blur(5px)',
-                        transition: { duration: 0.16, ease: 'easeIn' },
+                        y: -4,
+                        filter: 'blur(4px)',
+                        transition: { duration: 0.1, ease: [0.4, 0, 1, 1] },
                       },
                     }}
                   >
@@ -115,7 +115,7 @@ export function ShowcaseClient() {
                     key={`${activeEdition.slug}-title-${idx}`}
                     className={`title-word${word === '&' ? ' title-ampersand' : ''}`}
                     variants={{
-                      hidden: { opacity: 0, y: 12, filter: 'blur(8px)', scale: 0.96 },
+                      hidden: { opacity: 0, y: 10, filter: 'blur(7px)', scale: 0.965 },
                       visible: {
                         opacity: 1,
                         y: 0,
@@ -123,16 +123,16 @@ export function ShowcaseClient() {
                         scale: 1,
                         transition: {
                           type: 'spring',
-                          stiffness: 230,
-                          damping: 24,
-                          mass: 0.72,
+                          stiffness: 340,
+                          damping: 28,
+                          mass: 0.56,
                         },
                       },
                       exit: {
                         opacity: 0,
-                        y: -8,
-                        filter: 'blur(6px)',
-                        transition: { duration: 0.18, ease: 'easeIn' },
+                        y: -6,
+                        filter: 'blur(5px)',
+                        transition: { duration: 0.11, ease: [0.4, 0, 1, 1] },
                       },
                     }}
                   >
@@ -144,7 +144,7 @@ export function ShowcaseClient() {
           </AnimatePresence>
         </div>
         <span className="project-counter">
-          Collection {String(activeIndex + 1).padStart(2, '0')} ·{' '}
+          {String(activeIndex + 1).padStart(2, '0')} /{' '}
           {String(INVITES_DATA.length).padStart(2, '0')}
         </span>
       </section>
@@ -187,11 +187,7 @@ export function ShowcaseClient() {
         </button>
 
         <div className="footline-instructions">
-          {isTouchDevice ? (
-            <p>Tap to open · Drag to explore</p>
-          ) : (
-            <p>Click to open · Drag to explore</p>
-          )}
+          <p>Tap to open · Drag to explore</p>
         </div>
 
         <button

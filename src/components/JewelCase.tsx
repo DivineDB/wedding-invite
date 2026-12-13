@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import type { InviteEdition } from '../data/invitesData';
 
 interface JewelCaseProps {
@@ -29,18 +29,33 @@ export function JewelCase({
   const style = {
     '--ink': edition.inkColor,
     '--edition-paper': edition.paperColor,
+    '--edition-ink': edition.paperTextColor ?? '#1f211d',
+    '--edition-muted': edition.paperMutedColor ?? '#494949',
     '--edition-accent': edition.accentColor,
     '--disc': edition.discColor,
     '--disc-ink': edition.discInkColor,
   } as CSSProperties;
 
   const [sheetImg1, sheetImg2, sheetImg3] = edition.emergingSheets;
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (isActive) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [isActive]);
 
   return (
     <button
       ref={caseRef}
       type="button"
       data-index={index}
+      data-dark-paper={edition.paperTextColor ? 'true' : undefined}
       className={`album${isActive ? ' active' : ''}${isDragging ? ' dragging' : ''}`}
       style={style}
       aria-label={`${edition.title} — ${edition.category} (${edition.year})`}
@@ -78,7 +93,7 @@ export function JewelCase({
 
             <div className="back-bottom">
               <div className="imprint">
-                <span>MY INVITE STUDIO</span>
+                <span>DARBAR INVITES</span>
                 <span>EDITION {edition.indexLabel}</span>
               </div>
               <div className="barcode" />
@@ -169,21 +184,32 @@ export function JewelCase({
           <div className="case-face case-front">
             <div className="printed printed--split">
               <div className="cover-artwork">
-                <img
-                  src={edition.coverImage}
-                  alt=""
-                  className="cover-image"
-                  loading={index < 4 ? 'eager' : 'lazy'}
-                  draggable={false}
-                />
+                {edition.coverVideo ? (
+                  <video
+                    ref={videoRef}
+                    src={edition.coverVideo}
+                    poster={edition.coverImage}
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    className="cover-image"
+                  />
+                ) : (
+                  <img
+                    src={edition.coverImage}
+                    alt=""
+                    className="cover-image"
+                    loading={index < 4 ? 'eager' : 'lazy'}
+                    draggable={false}
+                  />
+                )}
               </div>
 
               <div className="cover-copy">
                 <div className="cover-row">
                   <h2 className="cover-title">{edition.title}</h2>
-                  <span className="cover-index">
-                    {edition.indexLabel}/{String(totalCount).padStart(2, '0')}
-                  </span>
                 </div>
                 <span className="cover-category">
                   {edition.category} · {edition.year}

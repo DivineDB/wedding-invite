@@ -63,31 +63,37 @@ function shuffleArray<T>(arr: readonly T[]): T[] {
 }
 
 /**
- * Builds a deterministic 9x9 tile assignment so no identical plates sit
- * adjacent horizontally, vertically, or diagonally.
+ * Builds a deterministic 9x9 toroidal tile assignment so no identical plates
+ * sit adjacent horizontally, vertically, or diagonally (including wrap seams).
  */
 function buildTileSources(shuffledPool: string[]): string[] {
-  const result = new Array<string>(TOTAL_SLOTS);
+  const result = new Array<string>(TOTAL_SLOTS).fill('');
   const len = shuffledPool.length;
+  if (len === 0) return result;
+
   for (let r = 0; r < GRID_DIM; r++) {
     for (let c = 0; c < GRID_DIM; c++) {
-      let idx = Math.abs(r * 3 + c) % len;
-      const left = c > 0 ? result[r * GRID_DIM + (c - 1)] : null;
-      const up = r > 0 ? result[(r - 1) * GRID_DIM + c] : null;
-      const upLeft = r > 0 && c > 0 ? result[(r - 1) * GRID_DIM + (c - 1)] : null;
-      const upRight = r > 0 && c < GRID_DIM - 1 ? result[(r - 1) * GRID_DIM + (c + 1)] : null;
-      let guard = 0;
-      while (
-        (shuffledPool[idx] === left ||
-          shuffledPool[idx] === up ||
-          shuffledPool[idx] === upLeft ||
-          shuffledPool[idx] === upRight) &&
-        guard < len
-      ) {
-        idx = (idx + 1) % len;
-        guard++;
+      const forbidden = new Set<string>();
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = (r + dr + GRID_DIM) % GRID_DIM;
+          const nc = (c + dc + GRID_DIM) % GRID_DIM;
+          const neighbor = result[nr * GRID_DIM + nc];
+          if (neighbor) forbidden.add(neighbor);
+        }
       }
-      result[r * GRID_DIM + c] = shuffledPool[idx];
+
+      const startIdx = Math.abs(r * 3 + c) % len;
+      let chosen = shuffledPool[startIdx];
+      for (let offset = 0; offset < len; offset++) {
+        const candidate = shuffledPool[(startIdx + offset) % len];
+        if (!forbidden.has(candidate)) {
+          chosen = candidate;
+          break;
+        }
+      }
+      result[r * GRID_DIM + c] = chosen;
     }
   }
   return result;

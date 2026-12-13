@@ -73,7 +73,7 @@ export function AmbientAtmosphere({
           type="button"
           onClick={onToggleAudio}
           aria-label={isPlaying ? "Mute ambient prelude" : "Play ambient prelude"}
-          className="fixed right-4 top-4 z-30 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#8A3B2B]/30 bg-[#F6EFE2]/75 text-[#8A3B2B] shadow-xs backdrop-blur-xs transition-colors hover:border-[#8A3B2B] hover:bg-[#F6EFE2]"
+          className="fixed bottom-5 right-5 z-40 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#8A3B2B]/30 bg-[#F6EFE2]/80 text-[#8A3B2B] shadow-xs backdrop-blur-xs transition-colors hover:border-[#8A3B2B] hover:bg-[#F6EFE2]"
         >
           <span
             className={`flex h-full w-full items-center justify-center rounded-full ${

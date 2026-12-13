@@ -263,7 +263,7 @@ export function VolumetricAtmosphere({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.85 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-5 right-5 z-30 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#7A281D]/30 bg-[#F6EFE2]/70 text-[#7A281D] shadow-sm backdrop-blur-sm transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A281D]"
+            className="fixed bottom-5 right-5 z-40 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#7A281D]/30 bg-[#F6EFE2]/80 text-[#7A281D] shadow-sm backdrop-blur-sm transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A281D]"
           >
             <span
               className="flex h-full w-full items-center justify-center"

@@ -35,10 +35,13 @@ export interface InviteEdition {
   year: string;
   tagline: string;
   coverImage: string;
+  coverVideo?: string;
   emergingSheets: [string, string, string];
   galleryImages: string[];
   inkColor: string;
   paperColor: string;
+  paperTextColor?: string;
+  paperMutedColor?: string;
   accentColor: string;
   discColor: string;
   discInkColor: string;
@@ -52,11 +55,12 @@ export const INVITES_DATA: InviteEdition[] = [
     slug: 'harsheel-and-simran',
     indexLabel: '01',
     title: 'Harsheel & Simran',
-    category: 'Nilambari Twilight Collection · Udaipur',
+    category: 'Nilambari · Mumbai',
     year: '2026',
     tagline:
-      'An illustrated twilight forest wedding suite—from boxed save-the-date to Mehndi and Mahi.',
+      'An illustrated twilight suite—from Sangeet at Taj Land’s End to seaside vows in Juhu.',
     coverImage: '/pages/gallery-01.jpg',
+    coverVideo: '/covers/harsheel-cover.mp4',
     emergingSheets: [
       '/pages/gallery-03.jpg',
       '/pages/gallery-04.jpg',
@@ -68,18 +72,24 @@ export const INVITES_DATA: InviteEdition[] = [
       '/pages/gallery-03.jpg',
       '/pages/gallery-04.jpg',
       '/pages/gallery-05.jpg',
-      '/pages/indigo-01.png',
-      '/pages/indigo-02.png',
-      '/pages/indigo-03.png',
-      '/pages/indigo-04.png',
-      '/pages/indigo-05.png',
+      '/pages/harsheel-01.jpg',
+      '/pages/harsheel-02.jpg',
+      '/pages/harsheel-03.jpg',
+      '/pages/harsheel-04.jpg',
+      '/pages/harsheel-05.jpg',
+      '/pages/harsheel-06.jpg',
+      '/pages/harsheel-07.jpg',
+      '/pages/harsheel-08.jpg',
+      '/pages/harsheel-09.jpg',
     ],
     inkColor: '#1e2756',
-    paperColor: '#f4f2eb',
+    paperColor: '#16183a',
+    paperTextColor: '#f4ebd9',
+    paperMutedColor: '#d4a848',
     accentColor: '#2d4b8e',
     discColor: '#2d4b8e',
     discInkColor: '#eef4ff',
-    highlights: ['01 Save the Date', '02 Garden Mehndi', '03 Mahi & Vows'],
+    highlights: ['01 Sangeet & Ghari', '02 Cocktails & Haldi', '03 Seaside Vows'],
     svgTheme: 'orbital-crescent',
     details: {
       date: 'September 23 – 24, 2026',
@@ -96,14 +106,29 @@ export const INVITES_DATA: InviteEdition[] = [
         { time: 'SAT 19:30', title: 'Twilight Vows & Reception', location: 'Seafront Lawn' },
       ],
       mapNote: 'Valet service at both Bandra and Juhu oceanfront entrances.',
-      galleryCaptions: ['Boxed Cover', 'Twilight Gatefold', 'Couple Portrait'],
+      galleryCaptions: [
+        'Boxed Cover',
+        'Twilight Gatefold',
+        'Couple Portrait',
+        'Garden Mehndi',
+        'Mahi & Blessings',
+        'Sangeet · Taj Land’s End',
+        'Ghari & Navgrahi',
+        'Engagement & Cocktails',
+        'Seaside Lawns · 8pm Onwards',
+        'Mala Mandap & Haldi',
+        'Salcette · 10am Onwards',
+        'Wedding Ceremony',
+        'Grand Sangam Ballroom · JW Marriott',
+        'Best Compliments · Twilight Swans',
+      ],
     },
   },
   {
     slug: 'abbhi-and-tarunika',
     indexLabel: '02',
     title: 'Abbhi & Tarunika',
-    category: 'Kanjivaram Temple Edition · Mylapore',
+    category: 'Kanjivaram · Mylapore',
     year: '2026',
     tagline: 'Morning muhurtham and floral temple pillars in Mylapore, Chennai.',
     coverImage: '/covers/cover-01.jpg',
@@ -151,7 +176,7 @@ export const INVITES_DATA: InviteEdition[] = [
     slug: 'jaipur-jharokha',
     indexLabel: '03',
     title: 'Jaipur Palace',
-    category: 'Jharokha Royal Collection · Jaipur',
+    category: 'Jharokha · Jaipur',
     year: '2026',
     tagline: 'Indigo sandstone balconies and folk ensemble beneath the palace domes.',
     coverImage: '/covers/cover-02.jpg',
@@ -199,7 +224,7 @@ export const INVITES_DATA: InviteEdition[] = [
     slug: 'haveli-courtyard',
     indexLabel: '04',
     title: 'Haveli Courtyard',
-    category: 'Shekhawati Haveli Collection · Mandawa',
+    category: 'Shekhawati · Mandawa',
     year: '2026',
     tagline: 'Carved sandstone jharokhas draped in cascading courtyard vines.',
     coverImage: '/covers/cover-06.jpg',

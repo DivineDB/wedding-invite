@@ -443,6 +443,15 @@ export function useCarouselPhysics({
     s.revealDone = false;
     let rafId = 0;
     let lastFrameTime = 0;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bodyEls = caseRefs.current.map(
+      (el) => (el?.querySelector('.album-body') as HTMLElement | null) ?? null
+    );
+    const shadowEls = caseRefs.current.map(
+      (el) => (el?.querySelector('.case-shadow') as HTMLElement | null) ?? null
+    );
 
     const frame = (now: number) => {
       if (s.mountTime === 0) {
@@ -452,9 +461,10 @@ export function useCarouselPhysics({
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      const reduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (modeRef.current === 'reading') {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
 
       const dampPosAlpha = 1 - Math.exp(-15 * dt);
       const dampTurnAlpha = 1 - Math.exp(-13 * dt);
@@ -611,7 +621,10 @@ export function useCarouselPhysics({
       const stageW = stageEl?.clientWidth || 1200;
       const firstCase = caseRefs.current[0];
       const caseSize = firstCase?.offsetWidth || Math.min(336, Math.max(210, Math.min(stageW * 0.58, stageH * 0.5)));
-      const spacing = Math.max(caseSize * 0.85, Math.min(stageW * 0.22, 275));
+      const spacing =
+        stageW < 768
+          ? Math.max(caseSize * 1.12, stageW * 0.66)
+          : Math.max(caseSize * 0.85, Math.min(stageW * 0.22, 275));
       const baseScale = stageW < 640 ? 0.86 : 0.92;
 
       for (let i = 0; i < count; i++) {
@@ -646,7 +659,7 @@ export function useCarouselPhysics({
         const revealRotX = (1 - reveal) * 10;
         const revealRotY = (1 - reveal) * Math.sign(offset || 1) * 18;
 
-        const fanRotY = clamp(offset, -1, 1) * -48;
+        const fanRotY = clamp(offset, -1, 1) * (stageW < 768 ? -22 : -48);
         const turnY = isCentered ? s.turn : 0;
         const tiltX = isCentered ? s.tilt : 0;
         const shelfGyroActive = modeRef.current === 'collection' && !s.pointerDown;
@@ -685,7 +698,7 @@ export function useCarouselPhysics({
         ).toFixed(2)}px, ${pickZ.toFixed(2)}px) scale(${scale.toFixed(4)})`;
 
         // Apply perspective(2400px) + 3D rotation directly on .album-body
-        const bodyEl = el.querySelector('.album-body') as HTMLElement | null;
+        const bodyEl = bodyEls[i] ?? (el.querySelector('.album-body') as HTMLElement | null);
         if (bodyEl) {
           bodyEl.style.transform = `perspective(2400px) rotateY(${totalRotY.toFixed(2)}deg) rotateX(${totalRotX.toFixed(2)}deg)`;
         }
@@ -701,7 +714,7 @@ export function useCarouselPhysics({
         el.style.setProperty('--foil-angle', `${foilAngle.toFixed(1)}deg`);
 
         // Dynamic ground shadow (exact reference rotateX(60deg) + scale contraction on angled cards)
-        const shadowEl = el.querySelector('.case-shadow') as HTMLElement | null;
+        const shadowEl = shadowEls[i] ?? (el.querySelector('.case-shadow') as HTMLElement | null);
         if (shadowEl) {
           const shadowX = clamp(Math.sin((totalRotY * Math.PI) / 180) * 21.25, -24, 24);
           const shadowY = clamp(s.pick * 10 + totalRotX * 0.2, -8, 16);
