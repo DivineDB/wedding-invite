@@ -35,7 +35,7 @@ export function ShowcaseClient() {
   });
 
   const activeEdition = INVITES_DATA[activeIndex];
-  const categoryWords = `${activeEdition.category} · ${activeEdition.year}`.split(' ');
+  const categoryWords = activeEdition.category.split(' ');
   const titleWords = activeEdition.title.split(' ');
 
   const handleNextEditionInReader = () => {

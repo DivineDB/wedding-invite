@@ -212,7 +212,7 @@ export function JewelCase({
                   <h2 className="cover-title">{edition.title}</h2>
                 </div>
                 <span className="cover-category">
-                  {edition.category} · {edition.year}
+                  {edition.category}
                 </span>
               </div>
             </div>

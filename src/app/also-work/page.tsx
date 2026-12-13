@@ -7,7 +7,7 @@ export default function AlsoWorkPage() {
     <div className="relative min-h-screen bg-[#F7F3EB] text-[#1C1917]">
       <div className="atelier-paper-grain" aria-hidden="true" />
 
-      <header className="relative z-30 flex min-h-[76px] items-center justify-between gap-4 border-b border-[#8C621E]/20 px-[5%] py-4">
+      <header className="sticky top-0 z-40 flex min-h-[76px] items-center justify-between gap-4 border-b border-[#8C621E]/20 bg-[#F7F3EB]/92 px-[5%] py-4 backdrop-blur-md">
         <Link href="/" className="brand-link" aria-label="Darbar Invites home">
           <div className="brand-mark brand-mark--horizontal">
             <svg
