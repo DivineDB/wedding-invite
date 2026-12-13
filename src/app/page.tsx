@@ -76,9 +76,12 @@ export default function HomePage() {
             BESPOKE DIGITAL INVITATIONS · HERITAGE &amp; DESTINATION WEDDINGS
           </p>
           <h1 className="minimal-home-title">
-            Luxury wedding invites,
-            <br />
-            custom made.
+            <span className="home-title-line home-title-line--1">
+              Luxury wedding invites,
+            </span>
+            <span className="home-title-line home-title-line--2">
+              custom made.
+            </span>
           </h1>
           <p className="minimal-home-sub">
             Hand-painted digital suites tailored to every guest—complete with

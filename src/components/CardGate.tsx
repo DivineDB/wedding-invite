@@ -38,7 +38,7 @@ export function CardGate({ guestName, onUnseal, onOpened }: CardGateProps) {
       onAnimationComplete={() => {
         if (isUnsealing) onOpened();
       }}
-      className="absolute inset-x-0 top-0 z-30 flex h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[#F7F2E7] px-6 py-9 text-center select-none sm:h-[88dvh]"
+      className="absolute inset-x-0 top-0 z-30 flex h-[calc(100dvh-76px)] flex-col items-center justify-between overflow-hidden bg-[#FAF7F2] px-6 py-8 text-center select-none sm:h-[82dvh]"
       aria-label="Wedding invitation envelope cover"
     >
       {/* Minimal Ganesha Emblem & Delicate Fraunces Small-Caps Header */}
@@ -102,7 +102,7 @@ export function CardGate({ guestName, onUnseal, onOpened }: CardGateProps) {
       <motion.div
         animate={isUnsealing ? { opacity: 0, y: -10 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: EASE_SILK }}
-        className="relative z-10 flex flex-col items-center pb-2"
+        className="relative z-10 flex flex-col items-center pb-4"
       >
         <h1 className="font-sculptural text-[26px] font-normal italic leading-snug text-[#1C1917]">
           {guestGreeting}

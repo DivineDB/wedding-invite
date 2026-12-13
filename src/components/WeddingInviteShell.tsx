@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useGuestParams } from "@/hooks/useGuestParams";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
-import { CardGate } from "@/components/CardGate";
 import { HeroSection } from "@/components/HeroSection";
 import { EditorialInvite } from "@/components/EditorialInvite";
 import { CeremonyDeck } from "@/components/CeremonyDeck";
@@ -11,7 +11,6 @@ import { FooterAndRsvp } from "@/components/FooterAndRsvp";
 
 const CORE_ART_ASSETS = [
   "/art/ganeshicon.png",
-  "/art/envelope-open.png",
   "/art/haveli-hero.png",
   "/art/editorial-margins.png",
   "/art/card-toile-back.png",
@@ -20,11 +19,15 @@ const CORE_ART_ASSETS = [
 
 export function WeddingInviteShell() {
   const { guestName, side } = useGuestParams();
-  const [hasUnsealed, setHasUnsealed] = useState(false);
-  const [gateOpened, setGateOpened] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [loadedCount, setLoadedCount] = useState(0);
+  const [minDelayDone, setMinDelayDone] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMinDelayDone(true), 850);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,7 +51,7 @@ export function WeddingInviteShell() {
     100,
     Math.round((loadedCount / CORE_ART_ASSETS.length) * 100)
   );
-  const imagesReady = loadedCount >= CORE_ART_ASSETS.length;
+  const isIntroDone = loadedCount >= CORE_ART_ASSETS.length && minDelayDone;
 
   const toggleAudio = () => {
     const audio = audioRef.current;
@@ -65,51 +68,76 @@ export function WeddingInviteShell() {
     }
   };
 
-  const handleUnseal = () => {
-    setHasUnsealed(true);
-  };
-
   return (
-    <SmoothScrollProvider enabled={hasUnsealed}>
-      <div className="min-h-screen w-full py-0 sm:py-1">
+    <SmoothScrollProvider enabled={isIntroDone}>
+      <div className="w-full py-0 sm:py-6">
         <audio ref={audioRef} src="/audio/shehnai.mp3" loop preload="none" />
 
         {/* Single Centered Physical Cotton Card */}
-        <main
-          className={`relative mx-auto my-0 max-w-[430px] overflow-clip rounded-none bg-[#F7F2E7] shadow-[0_24px_60px_-15px_rgba(28,25,23,0.28)] sm:my-6 sm:rounded-[24px] ${
-            !gateOpened ? "min-h-[100dvh] max-h-[100dvh] sm:min-h-[88dvh] sm:max-h-[88dvh]" : ""
-          }`}
-        >
+        <main className="relative mx-auto my-0 max-w-[430px] overflow-clip rounded-none border-x border-[#8C621E]/20 bg-[#FAF7F2] shadow-[0_24px_60px_-18px_rgba(30,22,14,0.18)] sm:my-2 sm:rounded-[20px] sm:border">
           {/* Subtle 3% fibrous cotton-paper grain inside card */}
           <div
             aria-hidden="true"
             className="cotton-grain pointer-events-none absolute inset-0 z-40"
           />
 
-          {/* Minimal top hairline loading bar while core illustrations load */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 top-0 z-50 h-[2px] overflow-hidden bg-[#8C621E]/15 transition-opacity duration-500 ${
-              imagesReady ? "opacity-0" : "opacity-100"
-            }`}
-          >
-            <div
-              className="h-full bg-gradient-to-r from-[#C6922C] to-[#7A281D] transition-all duration-300 ease-out"
-              style={{ width: `${loadProgress}%` }}
-            />
-          </div>
+          {/* Cinematic Loading / Intro Curtain */}
+          <AnimatePresence>
+            {!isIntroDone && (
+              <motion.div
+                key="invite-intro-loader"
+                initial={{ opacity: 1 }}
+                exit={{
+                  opacity: 0,
+                  scale: 1.02,
+                  filter: "blur(8px)",
+                  transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+                }}
+                className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F7F3EB] px-6 text-center"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-col items-center"
+                >
+                  <img
+                    src="/art/ganeshicon.png"
+                    alt="Lord Ganesha emblem"
+                    className="h-12 w-12 object-contain opacity-90"
+                  />
+                  <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.24em] text-[#8C621E]">
+                    Darbar Invites
+                  </p>
+                  <h2 className="font-sculptural mt-2 text-[28px] font-normal italic text-[#1C1917]">
+                    {guestName ? `For ${guestName}` : "Pragati & Rishab"}
+                  </h2>
 
-          {/* Inside-Card Envelope Gate */}
-          {!gateOpened && (
-            <CardGate
-              guestName={guestName}
-              onUnseal={handleUnseal}
-              onOpened={() => setGateOpened(true)}
-            />
-          )}
+                  {/* Antique-gold hairline progress bar */}
+                  <div className="mt-6 h-[1.5px] w-40 overflow-hidden bg-[#8C621E]/20">
+                    <motion.div
+                      className="h-full bg-gradient-to-r from-[#A67824] via-[#E8C676] to-[#7A281D]"
+                      initial={{ width: "8%" }}
+                      animate={{ width: `${Math.max(12, loadProgress)}%` }}
+                      transition={{ duration: 0.35, ease: "easeOut" }}
+                    />
+                  </div>
+                  <span className="mt-2.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#5E5246]">
+                    Preparing Invitation · {loadProgress}%
+                  </span>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Hero Masthead + Uncropped Haveli Courtyard */}
-          <HeroSection isPlaying={isPlaying} onToggleAudio={toggleAudio} />
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={isIntroDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <HeroSection isPlaying={isPlaying} onToggleAudio={toggleAudio} />
+          </motion.div>
 
           {/* Etched Temple & Lotus-Hand Print Sheet */}
           <EditorialInvite guestName={guestName} />

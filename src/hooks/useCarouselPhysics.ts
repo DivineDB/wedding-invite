@@ -622,14 +622,14 @@ export function useCarouselPhysics({
         const absOffset = Math.abs(offset);
         const isCentered = i === activeIndexRef.current;
 
-        // Entry reveal (920ms quintic smoothstep + 110ms stagger outward from center, 90ms paint lead-in)
+        // Entry reveal (1080ms quintic smoothstep + 130ms stagger outward from center, 180ms paint lead-in)
         let reveal = 1;
         if (!reduced && !s.revealDone) {
-          const staggerDelay = 90 + absOffset * 110;
-          const rt = clamp((now - s.mountTime - staggerDelay) / 920, 0, 1);
+          const staggerDelay = 180 + absOffset * 130;
+          const rt = clamp((now - s.mountTime - staggerDelay) / 1080, 0, 1);
           reveal = quinticSmoothstep(rt);
         }
-        if (i === count - 1 && now - s.mountTime > 90 + 920 + count * 110) {
+        if (i === count - 1 && now - s.mountTime > 180 + 1080 + count * 130) {
           s.revealDone = true;
         }
 
