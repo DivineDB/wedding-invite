@@ -98,14 +98,14 @@ export function EditionReader({
   const cellRefs = useRef<(HTMLDivElement | null)[]>([]);
   const gyroRef = useGyroParallax(isActive || isEntering);
 
-  // Persistent 9x9 slot sources — never mutated during panning/zooming (zero black-flash decode!)
+  // Persistent 9x9 slot sources per edition — never mutated during panning/zooming
   const [slotSources, setSlotSources] = useState<string[]>(() =>
-    buildTileSources(GALLERY_POOL)
+    buildTileSources(edition.galleryImages)
   );
 
   useEffect(() => {
-    setSlotSources(buildTileSources(shuffleArray(GALLERY_POOL)));
-  }, [edition.slug]);
+    setSlotSources(buildTileSources(shuffleArray(edition.galleryImages)));
+  }, [edition.slug, edition.galleryImages]);
 
   const camRef = useRef({
     x: 0,

@@ -18,8 +18,16 @@ interface MenuItem {
 
 const MENU_ITEMS: MenuItem[] = [
   { label: 'HOME', caption: 'Luxury Wedding Invites', href: '/' },
-  { label: 'WORK', caption: '01 — 10 Editions', href: '/work' },
-  { label: 'ALSO WORK', caption: 'Pragati & Rishab', href: '/also-work' },
+  { label: 'WORK', caption: '01 — 04 Flagship Suites', href: '/work' },
+  { label: 'LIVE INVITE', caption: 'Pragati & Rishab (Interactive)', href: '/also-work' },
+];
+
+const INCLUSIONS = [
+  '01 · Bespoke Illustration & Motion Direction',
+  '02 · Per-Guest Name Personalization (?guest=)',
+  '03 · WhatsApp & iMessage Luxury Link Preview',
+  '04 · Live RSVP Collection & .ics Calendar Export',
+  '05 · Custom Domain & Private Hosting',
 ];
 
 export function MenuDialog({
@@ -106,45 +114,61 @@ export function MenuDialog({
         <div className="collection-menu-content">
           <div className="collection-menu-kicker">
             <span id="collection-menu-heading">COLLECTION INDEX</span>
-            <span>DIGITAL INVITATIONS / ARCHIVE</span>
+            <span>BESPOKE COMMISSIONS · 2026</span>
           </div>
 
-          <nav className="collection-menu-nav" aria-label="Primary index">
-            <ul>
-              {MENU_ITEMS.map((item, idx) => (
-                <li key={item.label}>
-                  <button
-                    type="button"
-                    className="collection-menu-link"
-                    onClick={() => handleItemClick(item)}
-                  >
-                    <span className="collection-menu-word" aria-label={item.label}>
-                      {item.label.split('').map((char, charIdx) => (
-                        <span
-                          key={`${item.label}-${charIdx}`}
-                          className="collection-menu-glyph"
-                          style={{
-                            transitionDelay: `${idx * 45 + charIdx * 24}ms`,
-                          }}
-                        >
-                          {char}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="collection-menu-caption">{item.caption}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="collection-menu-grid">
+            <nav className="collection-menu-nav" aria-label="Primary index">
+              <ul>
+                {MENU_ITEMS.map((item, idx) => (
+                  <li key={item.label}>
+                    <button
+                      type="button"
+                      className="collection-menu-link"
+                      onClick={() => handleItemClick(item)}
+                    >
+                      <span className="collection-menu-word" aria-label={item.label}>
+                        {item.label.split('').map((char, charIdx) => (
+                          <span
+                            key={`${item.label}-${charIdx}`}
+                            className="collection-menu-glyph"
+                            style={{
+                              transitionDelay: `${idx * 45 + charIdx * 24}ms`,
+                            }}
+                          >
+                            {char === ' ' ? '\u00A0' : char}
+                          </span>
+                        ))}
+                      </span>
+                      <span className="collection-menu-caption">{item.caption}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <aside className="collection-commission-card" aria-label="Commission inclusions">
+              <span className="commission-kicker">COMMISSIONS · WHAT’S INCLUDED</span>
+              <ul className="commission-list">
+                {INCLUSIONS.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <a
+                href="mailto:studio@myinvitestudio.com?subject=Custom%20Wedding%20Invitation%20Commission"
+                className="commission-cta"
+              >
+                Book a Commission →
+              </a>
+            </aside>
+          </div>
         </div>
 
         <footer className="collection-menu-footer">
-          <span>MY INVITE STUDIO · PARIS / NEW YORK</span>
-          <span>EDITION ARCHIVE · 2025—2026</span>
+          <span>MY INVITE STUDIO · PARIS / MUMBAI / NEW YORK</span>
+          <span>CUSTOM SUITES · 2026</span>
         </footer>
       </div>
     </dialog>
   );
 }
-

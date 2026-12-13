@@ -28,25 +28,43 @@ export default function HomePage() {
             WORK
           </Link>
           <Link href="/also-work" className="minimal-nav-btn">
-            ALSO WORK
+            LIVE INVITE
           </Link>
+          <a
+            href="mailto:studio@myinvitestudio.com?subject=Custom%20Wedding%20Invitation%20Commission"
+            className="minimal-nav-btn"
+          >
+            INQUIRE
+          </a>
         </nav>
       </header>
 
       <section className="minimal-home-hero">
-        <p className="minimal-home-kicker">BESPOKE DIGITAL EDITIONS · 2026</p>
+        <p className="minimal-home-kicker">
+          BESPOKE DIGITAL EDITIONS · DESTINATION &amp; HERITAGE WEDDINGS
+        </p>
         <h1 className="minimal-home-title">
           Luxury wedding invites,
           <br />
           custom made.
         </h1>
+        <p className="minimal-home-sub">
+          Hand-illustrated multi-page suites with guest-name personalization,
+          WhatsApp-ready link previews, and live RSVP collection.
+        </p>
         <div className="minimal-home-actions">
           <Link href="/work" className="minimal-cta-btn">
-            Work →
+            Explore Work →
           </Link>
           <Link href="/also-work" className="minimal-cta-btn minimal-cta-btn--ghost">
-            Also Work →
+            Live Invite →
           </Link>
+          <a
+            href="mailto:studio@myinvitestudio.com?subject=Custom%20Wedding%20Invitation%20Commission"
+            className="minimal-cta-btn minimal-cta-btn--ghost"
+          >
+            Inquire
+          </a>
         </div>
       </section>
     </main>

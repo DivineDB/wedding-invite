@@ -29,9 +29,7 @@ export function JewelCase({
     '--disc-ink': edition.discInkColor,
   } as CSSProperties;
 
-  const sheetImg1 = '/pages/gallery-01.jpg';
-  const sheetImg2 = '/pages/gallery-03.jpg';
-  const sheetImg3 = '/pages/gallery-04.jpg';
+  const [sheetImg1, sheetImg2, sheetImg3] = edition.emergingSheets;
 
   return (
     <button

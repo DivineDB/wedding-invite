@@ -48,17 +48,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
   ),
-  title: `${weddingConfig.couple.brideFirst} & ${weddingConfig.couple.groomFirst} | ${weddingConfig.couple.hashtag}`,
-  description: `You are cordially invited to celebrate the wedding of ${weddingConfig.couple.brideFull} and ${weddingConfig.couple.groomFull} (${weddingConfig.datesDisplay}) in Shahdol & Satara.`,
+  title: "MY INVITE STUDIO — Luxury Wedding Invites, Custom Made",
+  description:
+    "Bespoke illustrated digital wedding invitation suites with guest personalization, live RSVP, and custom motion.",
   openGraph: {
-    title: `${weddingConfig.couple.brideFirst} & ${weddingConfig.couple.groomFirst} · ${weddingConfig.datesDisplay}`,
-    description: weddingConfig.locationsDisplay,
+    title: "MY INVITE STUDIO — Luxury Wedding Invites, Custom Made",
+    description:
+      "Bespoke illustrated digital wedding invitation suites with guest personalization and live RSVP.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${weddingConfig.couple.brideFirst} & ${weddingConfig.couple.groomFirst} · ${weddingConfig.datesDisplay}`,
-    description: weddingConfig.locationsDisplay,
+    title: "MY INVITE STUDIO — Luxury Wedding Invites, Custom Made",
+    description:
+      "Bespoke illustrated digital wedding invitation suites with guest personalization and live RSVP.",
   },
 };
 
