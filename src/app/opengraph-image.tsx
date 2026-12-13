@@ -91,8 +91,8 @@ export default function HomeOpenGraphImage() {
             color: "#494949",
           }}
         >
-          <span>/WORK · /LIVE-INVITE</span>
-          <span>PARIS · MUMBAI · NEW YORK</span>
+          <span>/WORK · /ALSO-WORK</span>
+          <span>INVITES.DIVYANSHBAGHEL.IN</span>
         </div>
       </div>
     ),

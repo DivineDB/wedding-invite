@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from 'react';
 import type { InviteEdition } from '../data/invitesData';
-import { SvgMotionArt } from './SvgMotionArt';
 
 interface JewelCaseProps {
   edition: InviteEdition;
@@ -12,6 +11,12 @@ interface JewelCaseProps {
   isDragging: boolean;
   caseRef: (el: HTMLButtonElement | null) => void;
 }
+
+const FLAP_PATH =
+  'M 0,0 L 300,0 L 300,14 C 300,32 284,42 268,46 C 278,74 256,96 222,100 C 194,118 170,126 150,134 C 130,126 106,118 78,100 C 44,96 22,74 32,46 C 16,42 0,32 0,14 Z';
+
+const FLAP_EDGE_PATH =
+  'M 0,14 C 0,32 16,42 32,46 C 22,74 44,96 78,100 C 106,118 130,126 150,134 C 170,126 194,118 222,100 C 256,96 278,74 268,46 C 284,42 300,32 300,14';
 
 export function JewelCase({
   edition,
@@ -79,13 +84,70 @@ export function JewelCase({
               <div className="barcode" />
             </div>
           </div>
+          <div className="envelope-flap-shadow">
+            <svg viewBox="0 0 300 142" preserveAspectRatio="none" aria-hidden="true">
+              <path d={FLAP_PATH} fill="rgba(16, 18, 16, 0.22)" />
+            </svg>
+          </div>
           <div className="glass" />
         </div>
 
-        {/* Top Envelope Flap (hinged at top edge behind front cover) */}
+        {/* Top Scalloped Indian Wedding Envelope Flap (physically connected 2-sided 3D model) */}
         <div className="envelope-flap" aria-hidden="true">
-          <div className="envelope-flap-inner">
+          <div className="envelope-flap-outer">
+            <svg
+              className="envelope-flap-svg"
+              viewBox="0 0 300 136"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient id={`foil-edge-${edition.slug}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#a87a24" />
+                  <stop offset="26%" stopColor="#f5df94" />
+                  <stop offset="50%" stopColor="#c69332" />
+                  <stop offset="76%" stopColor="#fff2c2" />
+                  <stop offset="100%" stopColor="#996b1a" />
+                </linearGradient>
+                <linearGradient id={`flap-sheen-${edition.slug}`} x1="15%" y1="0%" x2="85%" y2="100%">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
+                  <stop offset="45%" stopColor="rgba(255,255,255,0.03)" />
+                  <stop offset="100%" stopColor="rgba(20,22,18,0.08)" />
+                </linearGradient>
+              </defs>
+              <path d={FLAP_PATH} fill="var(--edition-paper, #f4f2eb)" />
+              <path d={FLAP_PATH} fill={`url(#flap-sheen-${edition.slug})`} />
+              <path
+                d={FLAP_EDGE_PATH}
+                fill="none"
+                stroke={`url(#foil-edge-${edition.slug})`}
+                strokeWidth="3.2"
+                strokeLinejoin="round"
+              />
+            </svg>
             <span className="envelope-seal" />
+          </div>
+          <div className="envelope-flap-inner">
+            <svg
+              className="envelope-flap-svg"
+              viewBox="0 0 300 136"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient id={`flap-liner-${edition.slug}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#ded6c4" />
+                  <stop offset="28%" stopColor="#efe9da" />
+                  <stop offset="100%" stopColor="#f7f3e8" />
+                </linearGradient>
+              </defs>
+              <path d={FLAP_PATH} fill={`url(#flap-liner-${edition.slug})`} />
+              <path
+                d={FLAP_EDGE_PATH}
+                fill="none"
+                stroke="rgba(198, 147, 50, 0.72)"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
         </div>
 
@@ -113,11 +175,6 @@ export function JewelCase({
                   className="cover-image"
                   loading={index < 4 ? 'eager' : 'lazy'}
                   draggable={false}
-                />
-                <SvgMotionArt
-                  theme={edition.svgTheme}
-                  active={isActive}
-                  accentColor={edition.accentColor}
                 />
               </div>
 

@@ -92,9 +92,13 @@ export function useCarouselPhysics({
 
     // Opening / Entering / Reading choreography (top-opening envelope + emerging pages)
     seqStartTime: 0,
+    openFromTurn: 0,
+    openFromTilt: 0,
+    openTargetTurn: 180,
     pick: 0,
     flap: 0,
     sheetPull: 0,
+    sheetLift: 0,
     portalCenterX: 0,
     portalCenterY: 0,
     portalStartRadius: 24,
@@ -141,9 +145,9 @@ export function useCarouselPhysics({
       const dist = Math.abs(clamped - s.position);
       s.snapActive = true;
       s.snapStartTime = performance.now();
-      s.snapDuration = clamp(360 + dist * 40, 360, 450);
+      s.snapDuration = clamp(420 + dist * 45, 420, 540);
       s.snapFrom = s.position;
-      s.snapFromVel = clamp(initialVelocity * (s.snapDuration / 1000), -3.5, 3.5);
+      s.snapFromVel = clamp(initialVelocity * (s.snapDuration / 1000), -3.2, 3.2);
       s.snapTo = clamped;
       s.targetPosition = clamped;
       updateActiveIndex(clamped);
@@ -155,12 +159,10 @@ export function useCarouselPhysics({
     (delta: number) => {
       if (modeRef.current !== 'collection') return;
       const s = stateRef.current;
-      s.turn = 0;
       s.targetTurn = 0;
-      s.tilt = 0;
       s.targetTilt = 0;
       s.springActive = false;
-      snapToIndex(activeIndexRef.current + delta, delta * 1.2);
+      snapToIndex(activeIndexRef.current + delta, delta * 1.1);
     },
     [snapToIndex]
   );
@@ -175,13 +177,17 @@ export function useCarouselPhysics({
     modeRef.current = 'opening';
     setMode('opening');
     s.seqStartTime = performance.now();
+    s.openFromTurn = s.turn;
+    s.openFromTilt = s.tilt;
+    s.openTargetTurn = Math.round((s.turn - 180) / 360) * 360 + 180;
     s.closingFromReading = false;
     s.springActive = false;
 
     if (reduced) {
       s.pick = 1;
-      s.flap = 155;
+      s.flap = 178;
       s.sheetPull = 1;
+      s.sheetLift = 1;
       s.turn = 0;
       s.tilt = 0;
       modeRef.current = 'reading';
@@ -211,6 +217,7 @@ export function useCarouselPhysics({
       s.pick = 0;
       s.flap = 0;
       s.sheetPull = 0;
+      s.sheetLift = 0;
       modeRef.current = 'collection';
       setMode('collection');
       return;
@@ -432,11 +439,16 @@ export function useCarouselPhysics({
   // Main requestAnimationFrame physics & DOM transform loop
   useEffect(() => {
     const s = stateRef.current;
-    s.mountTime = performance.now();
+    s.mountTime = 0;
+    s.revealDone = false;
     let rafId = 0;
-    let lastFrameTime = s.mountTime;
+    let lastFrameTime = 0;
 
     const frame = (now: number) => {
+      if (s.mountTime === 0) {
+        s.mountTime = now;
+        lastFrameTime = now;
+      }
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
@@ -444,8 +456,8 @@ export function useCarouselPhysics({
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const dampPosAlpha = 1 - Math.exp(-22 * dt);
-      const dampTurnAlpha = 1 - Math.exp(-18 * dt);
+      const dampPosAlpha = 1 - Math.exp(-15 * dt);
+      const dampTurnAlpha = 1 - Math.exp(-13 * dt);
 
       // 1. Carousel snap interpolation (Hermite) or smooth exponential follow
       if (s.snapActive) {
@@ -476,7 +488,7 @@ export function useCarouselPhysics({
           s.springToTurn = Math.round(s.turn / 360) * 360;
         }
         if (s.springActive) {
-          const st = (now - s.springStartTime) / 720;
+          const st = (now - s.springStartTime) / 820;
           if (st >= 1) {
             s.turn = 0;
             s.targetTurn = 0;
@@ -484,7 +496,7 @@ export function useCarouselPhysics({
             s.targetTilt = 0;
             s.springActive = false;
           } else {
-            const ease = quinticEaseOut(st);
+            const ease = quinticSmoothstep(st);
             s.turn = s.springFromTurn + (s.springToTurn - s.springFromTurn) * ease;
             s.targetTurn = s.turn;
             s.tilt = s.springFromTilt * (1 - ease);
@@ -499,22 +511,24 @@ export function useCarouselPhysics({
       // 3. Opening -> Entering -> Reading (Turn 180deg -> Open inward flap -> Emerge pages)
       if (modeRef.current === 'opening') {
         const elapsed = now - s.seqStartTime;
-        // Phase A: Lift & turn envelope 180deg to show back flap (0 - 520ms)
-        const turnT = clamp(elapsed / 520, 0, 1);
+        // Phase A: Lift & turn envelope smoothly from current angle to 180deg (0 - 620ms)
+        const turnT = clamp(elapsed / 620, 0, 1);
         const easedTurn = quinticSmoothstep(turnT);
         s.pick = easedTurn;
-        s.turn = 180 * easedTurn;
+        s.turn = s.openFromTurn + (s.openTargetTurn - s.openFromTurn) * easedTurn;
         s.targetTurn = s.turn;
-        s.tilt = s.tilt * (1 - easedTurn);
+        s.tilt = s.openFromTilt * (1 - easedTurn);
         s.targetTilt = s.tilt;
 
-        // Phase B: Envelope flap opens inwards (460ms - 920ms)
-        const flapT = clamp((elapsed - 460) / 460, 0, 1);
-        s.flap = 145 * quinticSmoothstep(flapT);
+        // Phase B: Envelope flap unseals & folds flat to 180deg (220ms - 700ms)
+        const flapT = clamp((elapsed - 220) / 480, 0, 1);
+        s.flap = 180 * quinticSmoothstep(flapT);
 
-        // Phase C: Invitation cards emerge from top (680ms - 1340ms)
-        const pullT = clamp((elapsed - 680) / 660, 0, 1);
+        // Phase C: Cards fly straight out as a bundle (560ms - 1160ms) then fan out around the envelope (820ms - 1340ms)
+        const pullT = clamp((elapsed - 560) / 600, 0, 1);
         s.sheetPull = quinticSmoothstep(pullT);
+        const liftT = clamp((elapsed - 820) / 520, 0, 1);
+        s.sheetLift = quinticSmoothstep(liftT);
 
         if (elapsed >= 1340) {
           s.seqStartTime = now;
@@ -529,14 +543,14 @@ export function useCarouselPhysics({
 
         if (!s.closingFromReading) {
           // Smoothly crossfade in while unstacking cards from center into the 3D fisheye grid
-          const fadeT = smoothstep(clamp(elapsed / 320, 0, 1));
-          const arrangeT = quinticSmoothstep(clamp(elapsed / 740, 0, 1));
+          const fadeT = quinticSmoothstep(clamp(elapsed / 420, 0, 1));
+          const arrangeT = quinticSmoothstep(clamp(elapsed / 780, 0, 1));
           if (projectViewRef.current) {
             projectViewRef.current.style.clipPath = 'none';
             projectViewRef.current.style.opacity = fadeT.toFixed(3);
             projectViewRef.current.style.setProperty('--gallery-arrange', arrangeT.toFixed(4));
           }
-          if (elapsed >= 740) {
+          if (elapsed >= 780) {
             if (projectViewRef.current) {
               projectViewRef.current.style.opacity = '1';
               projectViewRef.current.style.setProperty('--gallery-arrange', '1');
@@ -545,33 +559,42 @@ export function useCarouselPhysics({
             setMode('reading');
           }
         } else {
-          // Gather gallery cards back into center stack -> tuck pages in -> close flap -> turn 180deg back to front
-          const gatherT = quinticSmoothstep(clamp(elapsed / 560, 0, 1));
-          const fadeOutT = smoothstep(clamp((elapsed - 300) / 300, 0, 1));
+          // Gather gallery cards back into center stack -> un-fan & tuck pages in -> close flap -> turn 180deg back to front
+          const gatherT = quinticSmoothstep(clamp(elapsed / 540, 0, 1));
+          const fadeOutT = quinticSmoothstep(clamp((elapsed - 220) / 340, 0, 1));
           if (projectViewRef.current) {
             projectViewRef.current.style.clipPath = 'none';
             projectViewRef.current.style.setProperty('--gallery-arrange', (1 - gatherT).toFixed(4));
             projectViewRef.current.style.opacity = (1 - fadeOutT).toFixed(3);
           }
 
-          if (elapsed >= 600) {
-            const tuckT = clamp((elapsed - 600) / 480, 0, 1);
-            const easedTuck = quinticSmoothstep(tuckT);
-            s.sheetPull = 1 - easedTuck;
-            s.flap = 145 * (1 - easedTuck);
+          if (elapsed >= 380) {
+            const unliftT = clamp((elapsed - 380) / 400, 0, 1);
+            s.sheetLift = 1 - quinticSmoothstep(unliftT);
           }
 
-          if (elapsed >= 980) {
-            const turnBackT = clamp((elapsed - 980) / 480, 0, 1);
+          if (elapsed >= 440) {
+            const tuckT = clamp((elapsed - 440) / 480, 0, 1);
+            s.sheetPull = 1 - quinticSmoothstep(tuckT);
+          }
+
+          if (elapsed >= 780) {
+            const closeFlapT = clamp((elapsed - 780) / 440, 0, 1);
+            s.flap = 180 * (1 - quinticSmoothstep(closeFlapT));
+          }
+
+          if (elapsed >= 1020) {
+            const turnBackT = clamp((elapsed - 1020) / 580, 0, 1);
             const easedBack = quinticSmoothstep(turnBackT);
-            s.turn = 180 * (1 - easedBack);
+            s.turn = s.openTargetTurn * (1 - easedBack);
             s.targetTurn = s.turn;
             s.pick = 1 - easedBack;
           }
 
-          if (elapsed >= 1460) {
+          if (elapsed >= 1600) {
             s.flap = 0;
             s.sheetPull = 0;
+            s.sheetLift = 0;
             s.pick = 0;
             s.turn = 0;
             s.targetTurn = 0;
@@ -599,27 +622,29 @@ export function useCarouselPhysics({
         const absOffset = Math.abs(offset);
         const isCentered = i === activeIndexRef.current;
 
-        // Entry reveal (650ms quintic smoothstep + 60ms stagger per distance from center)
+        // Entry reveal (920ms quintic smoothstep + 110ms stagger outward from center, 90ms paint lead-in)
         let reveal = 1;
         if (!reduced && !s.revealDone) {
-          const staggerDelay = absOffset * 60;
-          const rt = clamp((now - s.mountTime - staggerDelay) / 650, 0, 1);
+          const staggerDelay = 90 + absOffset * 110;
+          const rt = clamp((now - s.mountTime - staggerDelay) / 920, 0, 1);
           reveal = quinticSmoothstep(rt);
         }
-        if (i === count - 1 && now - s.mountTime > 650 + count * 60) {
+        if (i === count - 1 && now - s.mountTime > 90 + 920 + count * 110) {
           s.revealDone = true;
         }
 
         const focusWeight = 1 - smoothstep(clamp(absOffset, 0, 1));
-        const scale = baseScale * (1 + 0.12 * focusWeight);
+        const revealScale = 0.9 + 0.1 * reveal;
+        const scale = baseScale * (1 + 0.12 * focusWeight) * revealScale;
 
         // Fan out & angle inward; nudge active envelope slightly down as decorated pages emerge from top
         const sheetPull = isCentered ? s.sheetPull : 0;
+        const sheetLift = isCentered ? s.sheetLift : 0;
         const flapDeg = isCentered ? s.flap : 0;
         const x = offset * spacing;
-        const revealY = (1 - reveal) * stageH * 0.16;
-        const revealRotX = (1 - reveal) * 5;
-        const revealRotY = (1 - reveal) * Math.sign(offset || 1) * 12;
+        const revealY = (1 - reveal) * stageH * 0.22;
+        const revealRotX = (1 - reveal) * 10;
+        const revealRotY = (1 - reveal) * Math.sign(offset || 1) * 18;
 
         const fanRotY = clamp(offset, -1, 1) * -48;
         const turnY = isCentered ? s.turn : 0;
@@ -640,7 +665,7 @@ export function useCarouselPhysics({
 
         // Pick & neighbor fade during opening
         const pickZ = isCentered ? s.pick * 26 : -absOffset * 35;
-        const pickY = isCentered ? -s.pick * 8 + sheetPull * (stageH * 0.12) : 0;
+        const pickY = isCentered ? s.pick * 8 + sheetPull * (stageH * 0.11) : 0;
         const neighborDropY = !isCentered ? s.pick * 36 : 0;
         const opacity = isCentered
           ? reveal
@@ -665,10 +690,15 @@ export function useCarouselPhysics({
           bodyEl.style.transform = `perspective(2400px) rotateY(${totalRotY.toFixed(2)}deg) rotateX(${totalRotX.toFixed(2)}deg)`;
         }
 
-        // CSS variables for top-opening flap & emerging decorated pages
+        // CSS variables for top-opening flap, emerging decorated pages & reflective gold foil angle
+        const flapZOffset = -0.6 + quinticSmoothstep(clamp((flapDeg - 85) / 85, 0, 1)) * 14.6;
         el.style.setProperty('--flap', flapDeg.toFixed(2));
+        el.style.setProperty('--flap-z', `${flapZOffset.toFixed(2)}px`);
         el.style.setProperty('--sheet-pull', sheetPull.toFixed(4));
+        el.style.setProperty('--sheet-lift', sheetLift.toFixed(4));
         el.style.setProperty('--pocket-opacity', clamp(flapDeg / 35, 0, 1).toFixed(3));
+        const foilAngle = 122 + totalRotY * 1.8 - totalRotX * 1.4;
+        el.style.setProperty('--foil-angle', `${foilAngle.toFixed(1)}deg`);
 
         // Dynamic ground shadow (exact reference rotateX(60deg) + scale contraction on angled cards)
         const shadowEl = el.querySelector('.case-shadow') as HTMLElement | null;

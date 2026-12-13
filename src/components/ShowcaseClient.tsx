@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { INVITES_DATA } from '../data/invitesData';
 import { useCarouselPhysics } from '../hooks/useCarouselPhysics';
-import { useScrambleText } from '../hooks/useScrambleText';
 import { Header } from './Header';
 import { JewelCase } from './JewelCase';
 import { MenuDialog } from './MenuDialog';
@@ -35,10 +35,8 @@ export function ShowcaseClient() {
   });
 
   const activeEdition = INVITES_DATA[activeIndex];
-  const scrambledCategory = useScrambleText(
-    `${activeEdition.category.toUpperCase()} / ${activeEdition.year}`
-  );
-  const scrambledTitle = useScrambleText(activeEdition.title);
+  const categoryWords = `${activeEdition.category} · ${activeEdition.year}`.split(' ');
+  const titleWords = activeEdition.title.split(' ');
 
   const handleNextEditionInReader = () => {
     const nextIdx = (activeIndex + 1) % INVITES_DATA.length;
@@ -47,27 +45,106 @@ export function ShowcaseClient() {
 
   return (
     <main className="work-index-page edition-work" data-mode={mode}>
+      {/* Cotton-rag paper texture & antique-gold hairline viewport frame */}
+      <div className="atelier-paper-grain" aria-hidden="true" />
+      <div className="atelier-gold-frame" aria-hidden="true">
+        <span className="atelier-corner atelier-corner--tl" />
+        <span className="atelier-corner atelier-corner--tr" />
+        <span className="atelier-corner atelier-corner--bl" />
+        <span className="atelier-corner atelier-corner--br" />
+      </div>
+
       {/* Band 1: Top Header */}
       <Header
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((prev) => !prev)}
-        onLogoClick={() => {
-          if (mode === 'reading') {
-            closeEdition();
-          } else {
-            selectEditionImmediate(0);
-          }
-        }}
       />
 
       {/* Band 2: Project / Invite Info Bar */}
       <section className="project-info" aria-live="polite">
         <div className="project-info-left">
-          <p id="category">{scrambledCategory}</p>
-          <h1 id="title">{scrambledTitle}</h1>
+          <AnimatePresence mode="wait" initial={true}>
+            <motion.div
+              key={activeEdition.slug}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: { staggerChildren: 0.045 },
+                },
+                exit: {
+                  transition: { staggerChildren: 0.02, staggerDirection: -1 },
+                },
+              }}
+            >
+              <p id="category">
+                {categoryWords.map((word, idx) => (
+                  <motion.span
+                    key={`${activeEdition.slug}-cat-${idx}`}
+                    className="title-word"
+                    variants={{
+                      hidden: { opacity: 0, y: 7, filter: 'blur(6px)' },
+                      visible: {
+                        opacity: 1,
+                        y: 0,
+                        filter: 'blur(0px)',
+                        transition: {
+                          type: 'spring',
+                          stiffness: 260,
+                          damping: 26,
+                          mass: 0.65,
+                        },
+                      },
+                      exit: {
+                        opacity: 0,
+                        y: -5,
+                        filter: 'blur(5px)',
+                        transition: { duration: 0.16, ease: 'easeIn' },
+                      },
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+              </p>
+              <h1 id="title">
+                {titleWords.map((word, idx) => (
+                  <motion.span
+                    key={`${activeEdition.slug}-title-${idx}`}
+                    className={`title-word${word === '&' ? ' title-ampersand' : ''}`}
+                    variants={{
+                      hidden: { opacity: 0, y: 12, filter: 'blur(8px)', scale: 0.96 },
+                      visible: {
+                        opacity: 1,
+                        y: 0,
+                        filter: 'blur(0px)',
+                        scale: 1,
+                        transition: {
+                          type: 'spring',
+                          stiffness: 230,
+                          damping: 24,
+                          mass: 0.72,
+                        },
+                      },
+                      exit: {
+                        opacity: 0,
+                        y: -8,
+                        filter: 'blur(6px)',
+                        transition: { duration: 0.18, ease: 'easeIn' },
+                      },
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+              </h1>
+            </motion.div>
+          </AnimatePresence>
         </div>
         <span className="project-counter">
-          {String(activeIndex + 1).padStart(2, '0')} /{' '}
+          Collection {String(activeIndex + 1).padStart(2, '0')} ·{' '}
           {String(INVITES_DATA.length).padStart(2, '0')}
         </span>
       </section>
@@ -111,15 +188,9 @@ export function ShowcaseClient() {
 
         <div className="footline-instructions">
           {isTouchDevice ? (
-            <>
-              <p>Swipe to browse · Tap to open</p>
-              <p>Drag the case to turn it</p>
-            </>
+            <p>Tap to open · Drag to explore</p>
           ) : (
-            <>
-              <p>Click to select · Click the centred invite to open</p>
-              <p>Drag the case to turn it</p>
-            </>
+            <p>Click to open · Drag to explore</p>
           )}
         </div>
 

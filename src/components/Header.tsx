@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 interface HeaderProps {
   menuOpen: boolean;
   onToggleMenu: () => void;
@@ -9,34 +11,61 @@ interface HeaderProps {
 export function Header({ menuOpen, onToggleMenu, onLogoClick }: HeaderProps) {
   return (
     <header className="portfolio-header work-index-header">
-      <a
-        href="#invites"
+      <Link
+        href="/"
         className="brand-link"
-        aria-label="MY INVITE STUDIO home"
-        onClick={(e) => {
-          if (onLogoClick) {
-            e.preventDefault();
-            onLogoClick();
-          }
+        aria-label="Darbar Invites home"
+        onClick={() => {
+          onLogoClick?.();
         }}
       >
         <div className="brand-mark brand-mark--horizontal">
           <svg
-            className="brand-symbol"
-            viewBox="0 0 88 48"
+            className="brand-symbol brand-symbol--monogram"
+            viewBox="0 0 44 44"
             fill="none"
             aria-hidden="true"
           >
-            <path d="M4 44V4H44V44" stroke="currentColor" strokeWidth="2" />
-            <path d="M44 14H64V44" stroke="currentColor" strokeWidth="2" />
-            <path d="M64 29H84V44" stroke="currentColor" strokeWidth="2" />
+            {/* Outer subtle frame */}
+            <rect
+              x="3"
+              y="3"
+              width="38"
+              height="38"
+              rx="2"
+              stroke="currentColor"
+              strokeWidth="0.9"
+              opacity="0.35"
+            />
+            {/* Aesthetic Editorial Monogram D with inner hairline */}
+            <path
+              d="M13 11V33M13 11H22.5C28.8 11 32.5 15.2 32.5 22C32.5 28.8 28.8 33 22.5 33H13"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M16.5 14.5V29.5M16.5 14.5H22C26.2 14.5 28.8 17.5 28.8 22C28.8 26.5 26.2 29.5 22 29.5H16.5"
+              stroke="currentColor"
+              strokeWidth="0.85"
+              opacity="0.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M10.5 11H15.5M10.5 33H15.5"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
           </svg>
           <div className="brand-wordmark">
-            <span>MY INVITE</span>
-            <span>STUDIO</span>
+            <span className="brand-wordmark-title">Darbar Invites</span>
+            <span className="brand-wordmark-sub">Wedding Collection</span>
           </div>
         </div>
-      </a>
+      </Link>
 
       <button
         type="button"

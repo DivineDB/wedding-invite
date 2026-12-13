@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { InviteEdition } from '../data/invitesData';
 import { useGyroParallax } from '../hooks/useGyroParallax';
 
@@ -63,22 +63,28 @@ function shuffleArray<T>(arr: readonly T[]): T[] {
 }
 
 /**
- * Builds a deterministic 9x9 tile assignment from the randomized 16-image pool
- * such that no two horizontally or vertically adjacent tiles (including wrap) match.
+ * Builds a deterministic 9x9 tile assignment so no identical plates sit
+ * adjacent horizontally, vertically, or diagonally.
  */
 function buildTileSources(shuffledPool: string[]): string[] {
   const result = new Array<string>(TOTAL_SLOTS);
+  const len = shuffledPool.length;
   for (let r = 0; r < GRID_DIM; r++) {
     for (let c = 0; c < GRID_DIM; c++) {
-      let idx = (r * 5 + c * 3) % shuffledPool.length;
+      let idx = Math.abs(r * 3 + c) % len;
       const left = c > 0 ? result[r * GRID_DIM + (c - 1)] : null;
       const up = r > 0 ? result[(r - 1) * GRID_DIM + c] : null;
+      const upLeft = r > 0 && c > 0 ? result[(r - 1) * GRID_DIM + (c - 1)] : null;
+      const upRight = r > 0 && c < GRID_DIM - 1 ? result[(r - 1) * GRID_DIM + (c + 1)] : null;
       let guard = 0;
       while (
-        (shuffledPool[idx] === left || shuffledPool[idx] === up) &&
-        guard < shuffledPool.length
+        (shuffledPool[idx] === left ||
+          shuffledPool[idx] === up ||
+          shuffledPool[idx] === upLeft ||
+          shuffledPool[idx] === upRight) &&
+        guard < len
       ) {
-        idx = (idx + 1) % shuffledPool.length;
+        idx = (idx + 1) % len;
         guard++;
       }
       result[r * GRID_DIM + c] = shuffledPool[idx];
@@ -96,15 +102,21 @@ export function EditionReader({
 }: EditionReaderProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const cellRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const focusedSlotRef = useRef<number>(-1);
   const gyroRef = useGyroParallax(isActive || isEntering);
 
   // Persistent 9x9 slot sources per edition — never mutated during panning/zooming
   const [slotSources, setSlotSources] = useState<string[]>(() =>
     buildTileSources(edition.galleryImages)
   );
+  const [selectedPlateIdx, setSelectedPlateIdx] = useState<number | null>(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     setSlotSources(buildTileSources(shuffleArray(edition.galleryImages)));
+    setSelectedPlateIdx(null);
+    setHasInteracted(false);
   }, [edition.slug, edition.galleryImages]);
 
   const camRef = useRef({
@@ -127,8 +139,20 @@ export function EditionReader({
     lastMidY: 0,
     lastX: 0,
     lastY: 0,
+    startX: 0,
+    startY: 0,
+    dragDist: 0,
     lastTime: 0,
   });
+
+  const resetView = useCallback(() => {
+    const c = camRef.current;
+    c.targetX = 0;
+    c.targetY = 0;
+    c.targetZoom = 1;
+    c.vx = 0;
+    c.vy = 0;
+  }, []);
 
   useEffect(() => {
     const c = camRef.current;
@@ -142,21 +166,40 @@ export function EditionReader({
     c.vy = 0;
     c.cursorNx = 0;
     c.cursorNy = 0;
+    c.cursorActive = false;
     c.touches.clear();
     c.pinching = false;
-  }, [edition.slug]);
+  }, [edition.slug, isActive]);
 
   useEffect(() => {
     if (!isActive) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onBackToCollection();
+        if (selectedPlateIdx !== null) {
+          setSelectedPlateIdx(null);
+        } else {
+          onBackToCollection();
+        }
+      } else if (selectedPlateIdx !== null) {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setSelectedPlateIdx((prev) =>
+            prev === null ? 0 : (prev + 1) % edition.galleryImages.length
+          );
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setSelectedPlateIdx((prev) =>
+            prev === null
+              ? 0
+              : (prev - 1 + edition.galleryImages.length) % edition.galleryImages.length
+          );
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isActive, onBackToCollection]);
+  }, [edition.galleryImages.length, isActive, onBackToCollection, selectedPlateIdx]);
 
   // Truly infinite 3D fisheye rAF loop with persistent 9x9 toroidal slots
   useEffect(() => {
@@ -194,10 +237,13 @@ export function EditionReader({
       c.y += (c.targetY - c.y) * alpha;
       c.zoom += (c.targetZoom - c.zoom) * alpha;
 
-      const baseCellW = isMobile ? 220 : 310;
-      const baseCellH = isMobile ? 310 : 430;
+      const baseCellW = isMobile ? 210 : 296;
+      const baseCellH = isMobile ? 294 : 412;
+      const gap = (isMobile ? 28 : 42) * c.zoom;
       const cellW = baseCellW * c.zoom;
       const cellH = baseCellH * c.zoom;
+      const strideW = cellW + gap;
+      const strideH = cellH + gap;
 
       const arrangeRaw = projectViewRef.current?.style.getPropertyValue('--gallery-arrange');
       const arrange =
@@ -209,8 +255,11 @@ export function EditionReader({
 
       const { gx: gyroX, gy: gyroY } = gyroRef.current;
 
-      const centerCol = Math.round(-c.x / cellW);
-      const centerRow = Math.round(-c.y / cellH);
+      const centerCol = Math.round(-c.x / strideW);
+      const centerRow = Math.round(-c.y / strideH);
+
+      let closestSlotIdx = -1;
+      let closestDist2 = Infinity;
 
       for (let rOff = -HALF_DIM; rOff <= HALF_DIM; rOff++) {
         for (let cOff = -HALF_DIM; cOff <= HALF_DIM; cOff++) {
@@ -224,13 +273,18 @@ export function EditionReader({
           const cellEl = cellRefs.current[slotIdx];
           if (!cellEl) continue;
 
-          const sx = gridCol * cellW + c.x + gyroX * 26 * arrange;
-          const sy = gridRow * cellH + c.y + gyroY * 20 * arrange;
+          const sx = gridCol * strideW + c.x + gyroX * 26 * arrange;
+          const sy = gridRow * strideH + c.y + gyroY * 20 * arrange;
 
           const nx = sx / Math.max(320, vw * 0.55);
           const ny = sy / Math.max(320, vh * 0.55);
           const dist2 = nx * nx + ny * ny;
           const dist = Math.sqrt(dist2);
+
+          if (dist2 < closestDist2) {
+            closestDist2 = dist2;
+            closestSlotIdx = slotIdx;
+          }
 
           const rotY = nx * -20 + gyroX * 4 * arrange;
           const rotX = ny * 16 - gyroY * 3 * arrange;
@@ -246,9 +300,10 @@ export function EditionReader({
           const curRotX = rotX * arrange;
           const curScale = 0.88 * (1 - arrange) + gridScale * arrange;
 
-          const offscreenX = Math.abs(sx) > vw * 0.78 + cellW;
-          const offscreenY = Math.abs(sy) > vh * 0.78 + cellH;
-          cellEl.style.opacity = offscreenX || offscreenY ? '0' : '1';
+          const offscreenX = Math.abs(sx) > vw * 0.82 + cellW;
+          const offscreenY = Math.abs(sy) > vh * 0.82 + cellH;
+          const focusOpacity = Math.max(0.72, 1 - clamp(dist * 0.34, 0, 0.28));
+          cellEl.style.opacity = offscreenX || offscreenY ? '0' : focusOpacity.toFixed(3);
           cellEl.style.width = `${cellW.toFixed(1)}px`;
           cellEl.style.height = `${cellH.toFixed(1)}px`;
           cellEl.style.transform = `translate(-50%, -50%) perspective(1200px) translate3d(${curX.toFixed(
@@ -264,6 +319,16 @@ export function EditionReader({
               : Math.round(100 - dist * 20)
           );
         }
+      }
+
+      if (closestSlotIdx !== focusedSlotRef.current) {
+        if (focusedSlotRef.current !== -1) {
+          cellRefs.current[focusedSlotRef.current]?.classList.remove('is-center-focus');
+        }
+        if (closestSlotIdx !== -1) {
+          cellRefs.current[closestSlotIdx]?.classList.add('is-center-focus');
+        }
+        focusedSlotRef.current = closestSlotIdx;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -289,8 +354,8 @@ export function EditionReader({
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse') return;
-      if ((e.target as HTMLElement | null)?.closest('button')) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if ((e.target as HTMLElement | null)?.closest('button, a')) return;
 
       const c = camRef.current;
       c.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -301,7 +366,11 @@ export function EditionReader({
         c.pinching = false;
         c.lastX = e.clientX;
         c.lastY = e.clientY;
+        c.startX = e.clientX;
+        c.startY = e.clientY;
+        c.dragDist = 0;
         c.lastTime = performance.now();
+        setIsDragging(true);
       } else if (c.touches.size === 2) {
         c.pinching = true;
         const { dist, midX, midY } = getPinchMetrics();
@@ -320,18 +389,18 @@ export function EditionReader({
 
     const onPointerMove = (e: PointerEvent) => {
       const c = camRef.current;
-      if (e.pointerType === 'mouse') {
+      if (e.pointerType === 'mouse' && !c.touches.has(e.pointerId)) {
         const rect = vp.getBoundingClientRect();
         c.cursorNx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
         c.cursorNy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
         c.cursorActive = true;
         return;
       }
-
       if (!c.touches.has(e.pointerId)) return;
       c.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (c.touches.size === 2) {
+        setHasInteracted(true);
         const { dist, midX, midY } = getPinchMetrics();
         const prevZoom = c.targetZoom;
         const nextZoom = clamp(c.pinchStartZoom * (dist / c.pinchStartDist), 0.55, 2.2);
@@ -348,6 +417,11 @@ export function EditionReader({
         const dt = Math.max(0.004, (now - c.lastTime) / 1000);
         const dx = e.clientX - c.lastX;
         const dy = e.clientY - c.lastY;
+        c.dragDist += Math.hypot(dx, dy);
+
+        if (c.dragDist > 4) {
+          setHasInteracted(true);
+        }
 
         c.targetX += dx;
         c.targetY += dy;
@@ -360,13 +434,10 @@ export function EditionReader({
       }
     };
 
-    const onPointerLeave = () => {
-      camRef.current.cursorActive = false;
-    };
-
     const onPointerUp = (e: PointerEvent) => {
       const c = camRef.current;
       if (!c.touches.has(e.pointerId)) return;
+      const wasTap = !c.pinching && c.touches.size === 1 && c.dragDist < 8;
       c.touches.delete(e.pointerId);
 
       try {
@@ -383,11 +454,22 @@ export function EditionReader({
         c.lastTime = performance.now();
       } else if (c.touches.size === 0) {
         c.pinching = false;
+        setIsDragging(false);
+        if (wasTap) {
+          const cellEl = (e.target as HTMLElement | null)?.closest<HTMLElement>('.gallery-cell--fisheye');
+          const imgSrc = cellEl?.dataset.src;
+          if (imgSrc) {
+            const idx = edition.galleryImages.indexOf(imgSrc);
+            setSelectedPlateIdx(idx >= 0 ? idx : 0);
+            setHasInteracted(true);
+          }
+        }
       }
     };
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      setHasInteracted(true);
       const c = camRef.current;
       if (e.ctrlKey || e.metaKey) {
         const prevZoom = c.targetZoom;
@@ -400,6 +482,10 @@ export function EditionReader({
         c.targetX -= e.deltaX;
         c.targetY -= e.deltaY;
       }
+    };
+
+    const onPointerLeave = () => {
+      camRef.current.cursorActive = false;
     };
 
     vp.addEventListener('pointerdown', onPointerDown);
@@ -417,7 +503,16 @@ export function EditionReader({
       vp.removeEventListener('pointercancel', onPointerUp);
       vp.removeEventListener('wheel', onWheel);
     };
-  }, []);
+  }, [edition.galleryImages]);
+
+  const selectedPlateSrc =
+    selectedPlateIdx !== null ? edition.galleryImages[selectedPlateIdx] : null;
+  const selectedPlateCaption =
+    selectedPlateIdx !== null
+      ? edition.details.galleryCaptions[
+          selectedPlateIdx % edition.details.galleryCaptions.length
+        ]
+      : '';
 
   return (
     <section
@@ -429,24 +524,43 @@ export function EditionReader({
       aria-hidden={!isActive && !isEntering}
       aria-label={`${edition.title} infinite 3D fisheye gallery`}
     >
-      <button
-        type="button"
-        className="gallery-close-btn"
-        aria-label="Back to collection"
-        onClick={onBackToCollection}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
+      {/* Top-Left Suite Header & Controls */}
+      <div className="gallery-top-bar">
+        <button
+          type="button"
+          className="gallery-close-btn"
+          aria-label="Back to collection"
+          onClick={onBackToCollection}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
 
-      <div ref={viewportRef} className="gallery-viewport">
+        <div className="gallery-suite-badge pointer-events-none">
+          <span className="gallery-suite-title">{edition.title}</span>
+          <span className="gallery-suite-count">
+            {edition.galleryImages.length} Illustrated Plates
+          </span>
+        </div>
+      </div>
+
+      <div
+        ref={viewportRef}
+        className={`gallery-viewport${isDragging ? ' is-dragging' : ''}`}
+        onDoubleClick={(e) => {
+          if (!(e.target as HTMLElement | null)?.closest('.gallery-cell--fisheye')) {
+            resetView();
+          }
+        }}
+      >
         {slotSources.map((src, i) => (
           <div
             key={i}
             ref={(el) => {
               cellRefs.current[i] = el;
             }}
+            data-src={src}
             className="gallery-cell gallery-cell--fisheye"
           >
             <div className="gallery-frame">
@@ -455,6 +569,84 @@ export function EditionReader({
           </div>
         ))}
       </div>
+
+      {/* Bottom Onboarding Hint */}
+      <div className="gallery-bottom-bar">
+        <p
+          className={`gallery-hint-pill pointer-events-none${
+            hasInteracted ? ' is-hidden' : ''
+          }`}
+        >
+          Drag to explore · Pinch or scroll to zoom
+        </p>
+      </div>
+
+      {/* Tap-to-Inspect Plate Lightbox */}
+      {selectedPlateIdx !== null && selectedPlateSrc && (
+        <div
+          className="gallery-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${edition.title} plate ${selectedPlateIdx + 1}`}
+          onClick={() => setSelectedPlateIdx(null)}
+        >
+          <div
+            className="gallery-lightbox-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="gallery-lightbox-close"
+              aria-label="Close plate preview"
+              onClick={() => setSelectedPlateIdx(null)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+
+            <div className="gallery-lightbox-media">
+              <img src={selectedPlateSrc} alt={selectedPlateCaption} />
+            </div>
+
+            <div className="gallery-lightbox-footer">
+              <div className="gallery-lightbox-meta">
+                <span className="gallery-lightbox-index">
+                  Plate {String(selectedPlateIdx + 1).padStart(2, '0')} /{' '}
+                  {String(edition.galleryImages.length).padStart(2, '0')}
+                </span>
+                <p className="gallery-lightbox-caption">{selectedPlateCaption}</p>
+              </div>
+
+              <div className="gallery-lightbox-nav">
+                <button
+                  type="button"
+                  aria-label="Previous plate"
+                  onClick={() =>
+                    setSelectedPlateIdx(
+                      (selectedPlateIdx - 1 + edition.galleryImages.length) %
+                        edition.galleryImages.length
+                    )
+                  }
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next plate"
+                  onClick={() =>
+                    setSelectedPlateIdx(
+                      (selectedPlateIdx + 1) % edition.galleryImages.length
+                    )
+                  }
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

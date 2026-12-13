@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Cormorant_Garamond,
+  Cormorant_SC,
   Fraunces,
   Playfair_Display,
+  Plus_Jakarta_Sans,
   Space_Grotesk,
   Tiro_Devanagari_Hindi,
 } from "next/font/google";
@@ -36,6 +39,28 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const cormorantSc = Cormorant_SC({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-cormorant-sc",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 const tiroDevanagari = Tiro_Devanagari_Hindi({
   subsets: ["devanagari", "latin"],
   weight: ["400"],
@@ -46,20 +71,20 @@ const tiroDevanagari = Tiro_Devanagari_Hindi({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://invites.divyanshbaghel.in"
   ),
-  title: "MY INVITE STUDIO — Luxury Wedding Invites, Custom Made",
+  title: "Darbar Invites — Luxury Wedding Invitations",
   description:
-    "Bespoke illustrated digital wedding invitation suites with guest personalization, live RSVP, and custom motion.",
+    "Hand-illustrated digital wedding invitation collections with guest personalization, live RSVP, and custom motion.",
   openGraph: {
-    title: "MY INVITE STUDIO — Luxury Wedding Invites, Custom Made",
+    title: "Darbar Invites — Luxury Wedding Invitations",
     description:
-      "Bespoke illustrated digital wedding invitation suites with guest personalization and live RSVP.",
+      "Hand-illustrated digital wedding invitation collections with guest personalization and live RSVP.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "MY INVITE STUDIO — Luxury Wedding Invites, Custom Made",
+    title: "Darbar Invites — Luxury Wedding Invitations",
     description:
       "Bespoke illustrated digital wedding invitation suites with guest personalization and live RSVP.",
   },
@@ -79,7 +104,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${playfair.variable} ${spaceGrotesk.variable} ${tiroDevanagari.variable} antialiased`}
+      className={`${cormorant.variable} ${cormorantSc.variable} ${plusJakarta.variable} ${fraunces.variable} ${playfair.variable} ${spaceGrotesk.variable} ${tiroDevanagari.variable} antialiased`}
     >
       <body className="sandstone-woven-backdrop min-h-screen bg-[#D8C7A8] font-sans text-[#1C1917] selection:bg-[#7A281D]/15 selection:text-[#7A281D]">
         {children}
