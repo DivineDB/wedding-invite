@@ -36,10 +36,12 @@ export interface InviteEdition {
   tagline: string;
   coverImage: string;
   coverVideo?: string;
+  stickerLabel?: string;
   emergingSheets: [string, string, string];
   galleryImages: string[];
   inkColor: string;
   paperColor: string;
+  isDarkPaper?: boolean;
   paperTextColor?: string;
   paperMutedColor?: string;
   accentColor: string;
@@ -84,6 +86,7 @@ export const INVITES_DATA: InviteEdition[] = [
     ],
     inkColor: '#1e2756',
     paperColor: '#16183a',
+    isDarkPaper: true,
     paperTextColor: '#f4ebd9',
     paperMutedColor: '#d4a848',
     accentColor: '#2d4b8e',
@@ -151,6 +154,7 @@ export const INVITES_DATA: InviteEdition[] = [
     ],
     inkColor: '#1a2b28',
     paperColor: '#1a2b28',
+    isDarkPaper: true,
     paperTextColor: '#f2e8d5',
     paperMutedColor: '#d4a848',
     accentColor: '#8c4a47',
@@ -194,6 +198,7 @@ export const INVITES_DATA: InviteEdition[] = [
     tagline:
       'Regal indigo washes and carved sandstone arches softened with dusty rose and hints of antique gold.',
     coverImage: '/collections/jaipur-palace/cover-02.jpg',
+    stickerLabel: 'DEMO',
     emergingSheets: [
       '/collections/jaipur-palace/cover-02.jpg',
       '/collections/jaipur-palace/cover-04.jpg',
@@ -208,6 +213,7 @@ export const INVITES_DATA: InviteEdition[] = [
     ],
     inkColor: '#1a3354',
     paperColor: '#1a3354',
+    isDarkPaper: true,
     paperTextColor: '#f6f1e6',
     paperMutedColor: '#d4a848',
     accentColor: '#2d4b73',
@@ -241,7 +247,8 @@ export const INVITES_DATA: InviteEdition[] = [
     year: '2026',
     tagline:
       'Warm cotton ivory and temple terracotta accented with botanical sage and a touch of burnished gold.',
-    coverImage: '/collections/abbhi-and-tarunika/cover-01.jpg',
+    coverImage: '/collections/abbhi-and-tarunika/cover-courtyard.jpg',
+    stickerLabel: 'DEMO',
     emergingSheets: [
       '/collections/abbhi-and-tarunika/cover-01.jpg',
       '/collections/abbhi-and-tarunika/haveli-hero.png',
@@ -256,11 +263,13 @@ export const INVITES_DATA: InviteEdition[] = [
       '/collections/abbhi-and-tarunika/ritual-kalash-lamp.png',
       '/collections/abbhi-and-tarunika/card-toile-back.png',
     ],
-    inkColor: '#e9dfd1',
-    paperColor: '#f4f2eb',
-    accentColor: '#9c433b',
-    discColor: '#9c433b',
-    discInkColor: '#fff2dc',
+    inkColor: '#e8d8bf',
+    paperColor: '#e8d8bf',
+    paperTextColor: '#2c1e14',
+    paperMutedColor: '#7a5832',
+    accentColor: '#5c6f47',
+    discColor: '#6c4a2b',
+    discInkColor: '#faf3e6',
     highlights: ['01 Muhurtham', '02 Temple Hall', '03 Evening Reception'],
     svgTheme: 'botanical-arch',
     details: {

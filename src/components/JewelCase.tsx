@@ -55,7 +55,7 @@ export function JewelCase({
       ref={caseRef}
       type="button"
       data-index={index}
-      data-dark-paper={edition.paperTextColor ? 'true' : undefined}
+      data-dark-paper={edition.isDarkPaper ? 'true' : undefined}
       className={`album${isActive ? ' active' : ''}${isDragging ? ' dragging' : ''}`}
       style={style}
       aria-label={`${edition.title} — ${edition.category} (${edition.year})`}
@@ -183,6 +183,25 @@ export function JewelCase({
         <div className="case-lid">
           <div className="case-face case-front">
             <div className="printed printed--split">
+              {edition.stickerLabel && (
+                <span className="demo-sticker" aria-label={`${edition.stickerLabel} edition`}>
+                  <svg
+                    className="demo-sticker-star"
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <polygon
+                      points="62,32 56,36.8 59.7,43.5 52.4,45.6 53.2,53.2 45.6,52.4 43.5,59.7 36.8,56 32,62 27.2,56 20.5,59.7 18.4,52.4 10.8,53.2 11.6,45.6 4.3,43.5 8,36.8 2,32 8,27.2 4.3,20.5 11.6,18.4 10.8,10.8 18.4,11.6 20.5,4.3 27.2,8 32,2 36.8,8 43.5,4.3 45.6,11.6 53.2,10.8 52.4,18.4 59.7,20.5 56,27.2"
+                      fill="#5C3A21"
+                      stroke="#D4A848"
+                      strokeWidth="1.4"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span className="demo-sticker-text">{edition.stickerLabel}</span>
+                </span>
+              )}
               <div className="cover-artwork">
                 {edition.coverVideo ? (
                   <video
