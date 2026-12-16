@@ -37,9 +37,10 @@ export function ShowcaseClient() {
     portalWashRef,
   });
 
-  const activeEdition = INVITES_DATA[activeIndex];
-  const categoryWords = activeEdition.category.split(' ');
-  const titleWords = activeEdition.title.split(' ');
+  const isNudgeActive = activeIndex >= INVITES_DATA.length;
+  const activeEdition = INVITES_DATA[Math.min(activeIndex, INVITES_DATA.length - 1)];
+  const categoryWords = (isNudgeActive ? 'Interactive Suite' : activeEdition.category).split(' ');
+  const titleWords = (isNudgeActive ? 'Live Experience' : activeEdition.title).split(' ');
 
   const handleNextEditionInReader = () => {
     const nextIdx = (activeIndex + 1) % INVITES_DATA.length;
@@ -68,7 +69,7 @@ export function ShowcaseClient() {
         <div className="project-info-left">
           <AnimatePresence mode="wait" initial={true}>
             <motion.div
-              key={activeEdition.slug}
+              key={isNudgeActive ? 'live-experience' : activeEdition.slug}
               initial="hidden"
               animate="visible"
               exit="exit"
@@ -147,8 +148,9 @@ export function ShowcaseClient() {
           </AnimatePresence>
         </div>
         <span className="project-counter">
-          {String(activeIndex + 1).padStart(2, '0')} /{' '}
-          {String(INVITES_DATA.length).padStart(2, '0')}
+          {isNudgeActive
+            ? 'LIVE'
+            : `${String(activeIndex + 1).padStart(2, '0')} / ${String(INVITES_DATA.length).padStart(2, '0')}`}
         </span>
       </section>
 
@@ -219,7 +221,7 @@ export function ShowcaseClient() {
           type="button"
           className="footline-nav-btn"
           aria-label="Next invite edition"
-          disabled={activeIndex === INVITES_DATA.length - 1}
+          disabled={activeIndex >= INVITES_DATA.length}
           onClick={() => stepIndex(1)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

@@ -9,6 +9,15 @@ export interface PaletteSwatch {
   tip: string;
 }
 
+export interface GalleryPhoto {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+  span: "wide" | "portrait";
+  focalPoint?: "top" | "center" | "bottom";
+}
+
 export interface WeddingEvent {
   id: string;
   title: string;
@@ -55,6 +64,7 @@ export interface WeddingConfig {
   locationsDisplay: string;
   countdownTargetIso: string;
   events: WeddingEvent[];
+  gallery: GalleryPhoto[];
   travelConcierge: {
     airportTransfer: {
       title: string;
@@ -296,6 +306,56 @@ export const weddingConfig: WeddingConfig = {
       storyMood: "Royal Banquet · Satara",
       storyNote:
         "Beneath gilded frescoes and crystal chandeliers, a candlelit banquet of heirloom flavours, chamber strings, and unhurried farewells.",
+    },
+  ],
+  gallery: [
+    {
+      id: "prewedding-glances",
+      src: "https://images.unsplash.com/photo-1788952138972-77f923c29a4c?auto=format&fit=crop&w=1000&q=85",
+      alt: "Candid pre-wedding portrait of an Indian couple sharing a glance",
+      caption: "Shared Glances",
+      span: "wide",
+      focalPoint: "center",
+    },
+    {
+      id: "bride-solo-lehenga",
+      src: "https://images.unsplash.com/photo-1787831082735-4e1beaa13f23?auto=format&fit=crop&w=900&q=85",
+      alt: "Solo portrait of an Indian bride in crimson embroidered lehenga",
+      caption: "Pragati · Crimson Zardozi",
+      span: "portrait",
+      focalPoint: "top",
+    },
+    {
+      id: "prewedding-golden-hour",
+      src: "https://images.unsplash.com/photo-1767790693205-c9f4df07a234?auto=format&fit=crop&w=900&q=85",
+      alt: "Couple embracing outdoors during golden hour",
+      caption: "Golden Hour Embrace",
+      span: "portrait",
+      focalPoint: "center",
+    },
+    {
+      id: "prewedding-heritage",
+      src: "https://images.unsplash.com/photo-1767790693521-2f5b9bcbd5dc?auto=format&fit=crop&w=900&q=85",
+      alt: "Smiling Indian couple in traditional attire during a pre-wedding shoot",
+      caption: "An Afternoon in Heritage",
+      span: "portrait",
+      focalPoint: "bottom",
+    },
+    {
+      id: "heirloom-silk-details",
+      src: "/art/gallery-heirloom-saree.jpg",
+      alt: "Emerald and gold Banarasi silk saree with heirloom gold jewellery and bangles",
+      caption: "Emerald & Gold Silk",
+      span: "portrait",
+      focalPoint: "center",
+    },
+    {
+      id: "floral-heirloom-attire",
+      src: "https://images.unsplash.com/photo-1783188223242-07c15cabbf18?auto=format&fit=crop&w=1000&q=85",
+      alt: "Traditional Indian wedding attire displayed amidst vibrant floral decorations",
+      caption: "Floral Heirloom Attire",
+      span: "wide",
+      focalPoint: "center",
     },
   ],
   travelConcierge: {

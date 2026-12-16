@@ -7,6 +7,7 @@ import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { HeroSection } from "@/components/HeroSection";
 import { EditorialInvite } from "@/components/EditorialInvite";
 import { CeremonyDeck } from "@/components/CeremonyDeck";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { FooterAndRsvp } from "@/components/FooterAndRsvp";
 
 const CORE_ART_ASSETS = [
@@ -131,16 +132,17 @@ export function WeddingInviteShell() {
           </AnimatePresence>
 
           {/* Hero Masthead + Uncropped Haveli Courtyard */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={isIntroDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <HeroSection isPlaying={isPlaying} onToggleAudio={toggleAudio} />
-          </motion.div>
+          <HeroSection
+            isPlaying={isPlaying}
+            onToggleAudio={toggleAudio}
+            isReady={isIntroDone}
+          />
 
           {/* Etched Temple & Lotus-Hand Print Sheet */}
           <EditorialInvite guestName={guestName} />
+
+          {/* Editorial Photo Gallery (3rd Section, Before Itinerary) */}
+          <PhotoGallery />
 
           {/* Cobalt-Toile Framed Ceremony Cards */}
           <CeremonyDeck side={side} />

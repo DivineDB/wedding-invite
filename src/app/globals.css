@@ -35,17 +35,19 @@
 }
 
 html {
-  background-color: var(--sandstone-backdrop);
+  background-color: #F7F3EB;
   color: var(--charcoal-ink);
   scroll-behavior: smooth;
   overflow-x: clip;
+  overscroll-behavior: none;
 }
 
 body {
-  background-color: var(--sandstone-backdrop);
+  background-color: #F7F3EB;
   color: var(--charcoal-ink);
   font-family: var(--font-sans);
   overflow-x: clip;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 

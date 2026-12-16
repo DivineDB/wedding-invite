@@ -131,7 +131,7 @@ export function useCarouselPhysics({
 
   const updateActiveIndex = useCallback(
     (next: number) => {
-      const clamped = clamp(Math.round(next), 0, count - 1);
+      const clamped = clamp(Math.round(next), 0, count);
       if (clamped !== activeIndexRef.current) {
         activeIndexRef.current = clamped;
         setActiveIndex(clamped);
@@ -143,7 +143,7 @@ export function useCarouselPhysics({
   const snapToIndex = useCallback(
     (target: number, initialVelocity = 0) => {
       const s = stateRef.current;
-      const clamped = clamp(Math.round(target), 0, count - 1);
+      const clamped = clamp(Math.round(target), 0, count);
       const dist = Math.abs(clamped - s.position);
       s.snapActive = true;
       s.snapStartTime = performance.now();
@@ -301,7 +301,7 @@ export function useCarouselPhysics({
       const s = stateRef.current;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       s.snapActive = false;
-      s.targetPosition = clamp(s.targetPosition + delta * 0.0022, -0.35, count - 0.65);
+      s.targetPosition = clamp(s.targetPosition + delta * 0.0022, -0.35, count + 0.35);
       updateActiveIndex(s.targetPosition);
 
       wheelAccum += delta;
@@ -383,7 +383,7 @@ export function useCarouselPhysics({
       } else if (s.pointerMode === 'carousel') {
         const stageW = stage.clientWidth || 1000;
         const deltaPos = -dx / Math.max(220, stageW * 0.32);
-        s.targetPosition = clamp(s.targetPosition + deltaPos, -0.35, count - 0.65);
+        s.targetPosition = clamp(s.targetPosition + deltaPos, -0.35, count + 0.35);
         const instantVel = (deltaPos / dt) * 1000;
         s.velocity = s.velocity * 0.65 + instantVel * 0.35;
         updateActiveIndex(s.targetPosition);
