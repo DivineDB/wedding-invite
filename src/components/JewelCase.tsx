@@ -12,6 +12,17 @@ interface JewelCaseProps {
   caseRef: (el: HTMLButtonElement | null) => void;
 }
 
+const PREGRADED_PLATES = new Set([
+  '/collections/harsheel-and-simran/harsheel-01.jpg',
+  '/collections/harsheel-and-simran/harsheel-02.jpg',
+  '/collections/harsheel-and-simran/harsheel-05.jpg',
+  '/collections/harsheel-and-simran/harsheel-09.jpg',
+  '/pages/harsheel-01.jpg',
+  '/pages/harsheel-02.jpg',
+  '/pages/harsheel-05.jpg',
+  '/pages/harsheel-09.jpg',
+]);
+
 const FLAP_PATH =
   'M 0,0 L 300,0 L 300,14 C 300,32 284,42 268,46 C 278,74 256,96 222,100 C 194,118 170,126 150,134 C 130,126 106,118 78,100 C 44,96 22,74 32,46 C 16,42 0,32 0,14 Z';
 
@@ -171,13 +182,28 @@ export function JewelCase({
         {/* Emerging Invitation Image Cards (strictly behind front cover art) */}
         <div className="envelope-pocket" aria-hidden="true">
           <div className="invite-sheet invite-sheet--left">
-            <img src={sheetImg3} alt="" draggable={false} />
+            <img
+              src={sheetImg3}
+              alt=""
+              draggable={false}
+              className={!PREGRADED_PLATES.has(sheetImg3) ? 'plate-vibrancy-boost' : undefined}
+            />
           </div>
           <div className="invite-sheet invite-sheet--right">
-            <img src={sheetImg2} alt="" draggable={false} />
+            <img
+              src={sheetImg2}
+              alt=""
+              draggable={false}
+              className={!PREGRADED_PLATES.has(sheetImg2) ? 'plate-vibrancy-boost' : undefined}
+            />
           </div>
           <div className="invite-sheet invite-sheet--center">
-            <img src={sheetImg1} alt="" draggable={false} />
+            <img
+              src={sheetImg1}
+              alt=""
+              draggable={false}
+              className={!PREGRADED_PLATES.has(sheetImg1) ? 'plate-vibrancy-boost' : undefined}
+            />
           </div>
         </div>
 

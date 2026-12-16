@@ -20,9 +20,19 @@ export function SmoothScrollProvider({
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      lerp: 0.075,
+      lerp: 0.068,
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.75,
+      syncTouch: true,
+      syncTouchLerp: 0.08,
+      touchMultiplier: 0.85,
+      virtualScroll: (e) => {
+        // Cap sudden hard wheel/flick impulses for a poised, luxury glide
+        const maxDelta = 130;
+        if (e.deltaY > maxDelta) e.deltaY = maxDelta;
+        if (e.deltaY < -maxDelta) e.deltaY = -maxDelta;
+        return true;
+      },
     });
 
     const handleScroll = () => {

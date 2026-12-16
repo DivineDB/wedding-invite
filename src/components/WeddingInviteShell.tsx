@@ -26,7 +26,7 @@ export function WeddingInviteShell() {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinDelayDone(true), 850);
+    const timer = window.setTimeout(() => setMinDelayDone(true), 350);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -90,9 +90,7 @@ export function WeddingInviteShell() {
                 initial={{ opacity: 1 }}
                 exit={{
                   opacity: 0,
-                  scale: 1.02,
-                  filter: "blur(8px)",
-                  transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+                  transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
                 }}
                 className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F7F3EB] px-6 text-center"
               >

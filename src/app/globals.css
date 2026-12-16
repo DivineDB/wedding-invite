@@ -37,7 +37,6 @@
 html {
   background-color: #F7F3EB;
   color: var(--charcoal-ink);
-  scroll-behavior: smooth;
   overflow-x: clip;
   overscroll-behavior: none;
 }

@@ -40,6 +40,7 @@ export function PhotoGallery() {
   return (
     <section
       aria-label="Wedding Photo Gallery"
+      style={{ contain: "layout style" }}
       className="relative overflow-hidden border-t border-[#8C621E]/15 bg-[#FAF7F2] px-4 py-12"
     >
       {/* Subtle Warm Cotton-Paper Glow */}
@@ -86,12 +87,12 @@ export function PhotoGallery() {
               key={photo.id}
               type="button"
               onClick={() => setActiveIndex(index)}
-              initial={{ y: 14, scale: 0.985 }}
-              whileInView={{ y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{
-                duration: 0.55,
-                delay: (index % 3) * 0.06,
+                duration: 0.45,
+                delay: (index % 2) * 0.05,
                 ease: [0.22, 1, 0.36, 1],
               }}
               whileHover={{ y: -2 }}
@@ -105,9 +106,9 @@ export function PhotoGallery() {
                 <img
                   src={photo.src}
                   alt={photo.alt}
-                  loading="eager"
+                  loading={index < 2 ? "eager" : "lazy"}
                   decoding="async"
-                  className={`h-full w-full object-cover opacity-100 contrast-[0.92] saturate-[0.88] brightness-[1.02] transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
+                  className={`h-full w-full object-cover opacity-100 transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
                     photo.focalPoint === "center"
                       ? "object-center"
                       : photo.focalPoint === "bottom"

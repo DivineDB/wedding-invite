@@ -16,6 +16,17 @@ interface EditionReaderProps {
   onOpenMenu: () => void;
 }
 
+const PREGRADED_PLATES = new Set([
+  '/collections/harsheel-and-simran/harsheel-01.jpg',
+  '/collections/harsheel-and-simran/harsheel-02.jpg',
+  '/collections/harsheel-and-simran/harsheel-05.jpg',
+  '/collections/harsheel-and-simran/harsheel-09.jpg',
+  '/pages/harsheel-01.jpg',
+  '/pages/harsheel-02.jpg',
+  '/pages/harsheel-05.jpg',
+  '/pages/harsheel-09.jpg',
+]);
+
 const GALLERY_POOL = [
   '/pages/gallery-01.jpg',
   '/pages/gallery-02.jpg',
@@ -308,6 +319,12 @@ export function EditionReader({
 
           const offscreenX = Math.abs(sx) > vw * 0.82 + cellW;
           const offscreenY = Math.abs(sy) > vh * 0.82 + cellH;
+          if ((offscreenX || offscreenY) && arrange >= 0.99) {
+            if (cellEl.style.opacity !== '0') {
+              cellEl.style.opacity = '0';
+            }
+            continue;
+          }
           const focusOpacity = Math.max(0.72, 1 - clamp(dist * 0.34, 0, 0.28));
           cellEl.style.opacity = offscreenX || offscreenY ? '0' : focusOpacity.toFixed(3);
           cellEl.style.width = `${cellW.toFixed(1)}px`;
@@ -570,7 +587,13 @@ export function EditionReader({
             className="gallery-cell gallery-cell--fisheye"
           >
             <div className="gallery-frame">
-              <img src={src} alt="" decoding="sync" draggable={false} />
+              <img
+                src={src}
+                alt=""
+                decoding="async"
+                draggable={false}
+                className={!PREGRADED_PLATES.has(src) ? 'plate-vibrancy-boost' : undefined}
+              />
             </div>
           </div>
         ))}
@@ -612,7 +635,13 @@ export function EditionReader({
             </button>
 
             <div className="gallery-lightbox-media">
-              <img src={selectedPlateSrc} alt={selectedPlateCaption} />
+              <img
+                src={selectedPlateSrc}
+                alt={selectedPlateCaption}
+                className={
+                  !PREGRADED_PLATES.has(selectedPlateSrc) ? 'plate-vibrancy-boost' : undefined
+                }
+              />
             </div>
 
             <div className="gallery-lightbox-footer">
