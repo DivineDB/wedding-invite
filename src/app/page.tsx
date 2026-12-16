@@ -12,7 +12,7 @@ export default function HomePage() {
       <div className="minimal-home-split">
         <section className="minimal-home-hero">
           <p className="minimal-home-kicker">
-            BESPOKE DIGITAL INVITATIONS · HERITAGE &amp; DESTINATION WEDDINGS
+            BESPOKE DIGITAL INVITATIONS
           </p>
           <h1 className="minimal-home-title">
             <span className="home-title-line home-title-line--1">

@@ -46,7 +46,9 @@ export function JewelCase({
       video.play().catch(() => {});
     } else {
       video.pause();
-      video.currentTime = 0;
+      if (video.readyState >= 1) {
+        video.currentTime = 0;
+      }
     }
   }, [isActive]);
 
@@ -211,7 +213,7 @@ export function JewelCase({
                     loop
                     muted
                     playsInline
-                    preload="auto"
+                    preload={isActive ? 'auto' : 'metadata'}
                     aria-hidden="true"
                     className="cover-image"
                   />

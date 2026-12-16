@@ -9,6 +9,7 @@ interface UseCarouselPhysicsOptions {
   count: number;
   stageRef: React.RefObject<HTMLDivElement | null>;
   caseRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>;
+  nudgeRef?: React.RefObject<HTMLAnchorElement | null>;
   projectViewRef: React.RefObject<HTMLElement | null>;
   portalWashRef: React.RefObject<HTMLDivElement | null>;
 }
@@ -50,6 +51,7 @@ export function useCarouselPhysics({
   count,
   stageRef,
   caseRefs,
+  nudgeRef,
   projectViewRef,
   portalWashRef,
 }: UseCarouselPhysicsOptions) {
@@ -325,6 +327,7 @@ export function useCarouselPhysics({
     const onPointerDown = (e: PointerEvent) => {
       if (modeRef.current !== 'collection') return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if ((e.target as HTMLElement | null)?.closest('.showcase-live-nudge')) return;
 
       const s = stateRef.current;
       s.pointerDown = true;
@@ -481,7 +484,8 @@ export function useCarouselPhysics({
           s.position = hermite(t, s.snapFrom, s.snapFromVel, s.snapTo, 0);
         }
       } else {
-        s.position += (s.targetPosition - s.position) * dampPosAlpha;
+        const diff = s.targetPosition - s.position;
+        s.position = Math.abs(diff) < 0.0005 ? s.targetPosition : s.position + diff * dampPosAlpha;
       }
 
       // 2. Centered 3D turn/tilt smooth damping & spring-back after 1000ms idle
@@ -635,14 +639,14 @@ export function useCarouselPhysics({
         const absOffset = Math.abs(offset);
         const isCentered = i === activeIndexRef.current;
 
-        // Entry reveal (1080ms quintic smoothstep + 130ms stagger outward from center, 180ms paint lead-in)
+        // Entry reveal (760ms quintic smoothstep + 70ms stagger outward from center, 40ms lead-in)
         let reveal = 1;
         if (!reduced && !s.revealDone) {
-          const staggerDelay = 180 + absOffset * 130;
-          const rt = clamp((now - s.mountTime - staggerDelay) / 1080, 0, 1);
+          const staggerDelay = 40 + absOffset * 70;
+          const rt = clamp((now - s.mountTime - staggerDelay) / 760, 0, 1);
           reveal = quinticSmoothstep(rt);
         }
-        if (i === count - 1 && now - s.mountTime > 180 + 1080 + count * 130) {
+        if (i === count - 1 && now - s.mountTime > 40 + 760 + count * 70) {
           s.revealDone = true;
         }
 
@@ -727,12 +731,68 @@ export function useCarouselPhysics({
         }
       }
 
+      // Position decorated Live Invite nudge card with exact same envelope physics
+      const nudgeEl = nudgeRef?.current;
+      if (nudgeEl) {
+        const nudgeOffset = count - s.position;
+        const nudgeAbs = Math.abs(nudgeOffset);
+
+        let nudgeReveal = 1;
+        if (!reduced && !s.revealDone) {
+          const staggerDelay = 40 + nudgeAbs * 70;
+          const rt = clamp((now - s.mountTime - staggerDelay) / 760, 0, 1);
+          nudgeReveal = quinticSmoothstep(rt);
+        }
+
+        const nudgeFocus = 1 - smoothstep(clamp(nudgeAbs, 0, 1));
+        const nudgeScale = baseScale * (1 + 0.12 * nudgeFocus) * (0.9 + 0.1 * nudgeReveal);
+        const nudgeX = nudgeOffset * (stageW < 768 ? spacing * 0.88 : spacing);
+        const nudgeRevealY = (1 - nudgeReveal) * stageH * 0.22;
+        const nudgeRevealRotX = (1 - nudgeReveal) * 10;
+        const nudgeRevealRotY = (1 - nudgeReveal) * Math.sign(nudgeOffset || 1) * 18;
+        const nudgeFanRotY = clamp(nudgeOffset, -1, 1) * (stageW < 768 ? -16 : -32);
+        const nudgeShelfGyro = modeRef.current === 'collection' && !s.pointerDown;
+        const nudgeGyroY = nudgeShelfGyro ? gyroRef.current.gx * 3.5 : 0;
+        const nudgeGyroX = nudgeShelfGyro ? -gyroRef.current.gy * 2.5 : 0;
+        const nudgeTotalRotY = nudgeFanRotY + nudgeRevealRotY + nudgeGyroY;
+        const nudgeTotalRotX = nudgeRevealRotX + nudgeGyroX;
+        const nudgeOpacity = Math.max(
+          0,
+          (1 - clamp((nudgeAbs - 3.6) * 0.55, 0, 1)) * nudgeReveal * (1 - s.pick * 0.92)
+        );
+
+        nudgeEl.style.opacity = nudgeOpacity.toFixed(3);
+        nudgeEl.style.zIndex = nudgeAbs <= 1.2 ? '160' : String(Math.round(100 - nudgeAbs * 10));
+        nudgeEl.style.pointerEvents =
+          nudgeOpacity > 0.15 && nudgeAbs < 3.5 ? 'auto' : 'none';
+        nudgeEl.style.transform = `translate3d(${nudgeX.toFixed(2)}px, ${(
+          nudgeRevealY +
+          s.pick * 36
+        ).toFixed(2)}px, ${(-nudgeAbs * 8).toFixed(2)}px) scale(${nudgeScale.toFixed(4)})`;
+
+        const nudgeBodyEl = nudgeEl.querySelector('.showcase-live-nudge-body') as HTMLElement | null;
+        if (nudgeBodyEl) {
+          nudgeBodyEl.style.transform = `perspective(2400px) rotateY(${nudgeTotalRotY.toFixed(2)}deg) rotateX(${nudgeTotalRotX.toFixed(2)}deg)`;
+        }
+
+        const nudgeShadowEl = nudgeEl.querySelector('.case-shadow') as HTMLElement | null;
+        if (nudgeShadowEl) {
+          const sx = clamp(Math.sin((nudgeTotalRotY * Math.PI) / 180) * 21.25, -24, 24);
+          const sy = clamp(s.pick * 10 + nudgeTotalRotX * 0.2, -8, 16);
+          const ssx = Math.max(0.55, 1 - Math.abs(Math.sin((nudgeTotalRotY * Math.PI) / 180)) * 0.34);
+          const ssy = 1 - s.pick * 0.15;
+          const sop = clamp(0.65 * nudgeOpacity * (1 - s.pick * 0.25), 0, 0.72);
+          nudgeShadowEl.style.opacity = sop.toFixed(3);
+          nudgeShadowEl.style.transform = `translate(${sx.toFixed(2)}px, ${sy.toFixed(2)}px) rotateX(60deg) scale(${ssx.toFixed(4)}, ${ssy.toFixed(4)})`;
+        }
+      }
+
       rafId = requestAnimationFrame(frame);
     };
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [caseRefs, count, gyroRef, portalWashRef, projectViewRef, stageRef]);
+  }, [caseRefs, count, gyroRef, nudgeRef, portalWashRef, projectViewRef, stageRef]);
 
   return {
     activeIndex,

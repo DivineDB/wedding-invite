@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { INVITES_DATA } from '../data/invitesData';
 import { useCarouselPhysics } from '../hooks/useCarouselPhysics';
@@ -12,6 +13,7 @@ import { EditionReader } from './EditionReader';
 export function ShowcaseClient() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const caseRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const nudgeRef = useRef<HTMLAnchorElement | null>(null);
   const projectViewRef = useRef<HTMLElement | null>(null);
   const portalWashRef = useRef<HTMLDivElement | null>(null);
 
@@ -30,6 +32,7 @@ export function ShowcaseClient() {
     count: INVITES_DATA.length,
     stageRef,
     caseRefs,
+    nudgeRef,
     projectViewRef,
     portalWashRef,
   });
@@ -169,6 +172,28 @@ export function ShowcaseClient() {
               }}
             />
           ))}
+          <Link
+            ref={nudgeRef}
+            href="/also-work"
+            className="showcase-live-nudge"
+            aria-label="Check out how it looks — open live interactive invite"
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+          >
+            <span className="case-shadow" aria-hidden="true" />
+            <div className="showcase-live-nudge-body">
+              <span className="showcase-live-nudge-corner showcase-live-nudge-corner--tl" aria-hidden="true" />
+              <span className="showcase-live-nudge-corner showcase-live-nudge-corner--tr" aria-hidden="true" />
+              <span className="showcase-live-nudge-corner showcase-live-nudge-corner--bl" aria-hidden="true" />
+              <span className="showcase-live-nudge-corner showcase-live-nudge-corner--br" aria-hidden="true" />
+              <span className="showcase-live-nudge-kicker">✦ LIVE EXPERIENCE</span>
+              <span className="showcase-live-nudge-title">Check out how it looks</span>
+              <span className="showcase-live-nudge-cta">
+                <span>Open Live Invite</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </div>
+          </Link>
         </div>
       </div>
 
