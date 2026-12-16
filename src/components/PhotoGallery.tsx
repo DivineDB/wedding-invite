@@ -107,19 +107,13 @@ export function PhotoGallery() {
                   alt={photo.alt}
                   loading="eager"
                   decoding="async"
-                  className={`h-full w-full object-cover opacity-100 contrast-[0.92] saturate-[0.84] sepia-[0.10] brightness-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
+                  className={`h-full w-full object-cover opacity-100 contrast-[0.92] saturate-[0.88] brightness-[1.02] transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
                     photo.focalPoint === "center"
                       ? "object-center"
                       : photo.focalPoint === "bottom"
                         ? "object-bottom"
                         : "object-top"
                   }`}
-                />
-
-                {/* Soft cotton-paper warmth veil to harmonize photo contrast with the invite */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[#F7F1E4]/12 mix-blend-soft-light"
                 />
 
                 {/* Subtle warm vignette & editorial caption reveal */}
@@ -198,7 +192,7 @@ export function PhotoGallery() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0.4 }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="h-full w-full object-cover object-top contrast-[0.94] saturate-[0.88] sepia-[0.08] brightness-[1.02]"
+                    className="h-full w-full object-cover object-top contrast-[0.94] saturate-[0.90] brightness-[1.02]"
                   />
                 </AnimatePresence>
 

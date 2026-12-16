@@ -311,7 +311,7 @@ export const weddingConfig: WeddingConfig = {
   gallery: [
     {
       id: "prewedding-glances",
-      src: "https://images.unsplash.com/photo-1788952138972-77f923c29a4c?auto=format&fit=crop&w=1000&q=85",
+      src: "/art/gallery-shared-glances.jpg",
       alt: "Candid pre-wedding portrait of an Indian couple sharing a glance",
       caption: "Shared Glances",
       span: "wide",
@@ -319,7 +319,7 @@ export const weddingConfig: WeddingConfig = {
     },
     {
       id: "bride-solo-lehenga",
-      src: "https://images.unsplash.com/photo-1787831082735-4e1beaa13f23?auto=format&fit=crop&w=900&q=85",
+      src: "/art/gallery-crimson-zardozi.jpg",
       alt: "Solo portrait of an Indian bride in crimson embroidered lehenga",
       caption: "Pragati · Crimson Zardozi",
       span: "portrait",
@@ -327,7 +327,7 @@ export const weddingConfig: WeddingConfig = {
     },
     {
       id: "prewedding-golden-hour",
-      src: "https://images.unsplash.com/photo-1767790693205-c9f4df07a234?auto=format&fit=crop&w=900&q=85",
+      src: "/art/gallery-golden-hour.jpg",
       alt: "Couple embracing outdoors during golden hour",
       caption: "Golden Hour Embrace",
       span: "portrait",
@@ -335,7 +335,7 @@ export const weddingConfig: WeddingConfig = {
     },
     {
       id: "prewedding-heritage",
-      src: "https://images.unsplash.com/photo-1767790693521-2f5b9bcbd5dc?auto=format&fit=crop&w=900&q=85",
+      src: "/art/gallery-heritage-afternoon.jpg",
       alt: "Smiling Indian couple in traditional attire during a pre-wedding shoot",
       caption: "An Afternoon in Heritage",
       span: "portrait",
@@ -351,7 +351,7 @@ export const weddingConfig: WeddingConfig = {
     },
     {
       id: "floral-heirloom-attire",
-      src: "https://images.unsplash.com/photo-1783188223242-07c15cabbf18?auto=format&fit=crop&w=1000&q=85",
+      src: "/art/gallery-floral-attire.jpg",
       alt: "Traditional Indian wedding attire displayed amidst vibrant floral decorations",
       caption: "Floral Heirloom Attire",
       span: "wide",
